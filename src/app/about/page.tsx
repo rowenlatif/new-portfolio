@@ -60,10 +60,12 @@ function Community({
         <p className="text-sm text-neutral-600 leading-relaxed">{children}</p>
       </div>
       <div className="flex gap-6 pb-4 overflow-x-auto md:overflow-visible">
-        {photos.filter((photo) => !photo.hidden).map((photo, i) => (
+        {/* Hidden photos keep their slot from md up (invisible), so the rest stay the size they'd be in a full row */}
+        {photos.map((photo, i) => (
           <div
             key={photo.src ?? `placeholder-${i}`}
-            className={`group relative shrink-0 h-48 sm:h-56 md:h-auto md:shrink md:min-w-0 md:[flex:var(--r)_1_0%] bg-white p-2 pb-6 rounded-sm shadow-md ${rotations[i % rotations.length]}`}
+            aria-hidden={photo.hidden || undefined}
+            className={`${photo.hidden ? "max-md:hidden md:invisible " : ""}group relative shrink-0 h-48 sm:h-56 md:h-auto md:shrink md:min-w-0 md:[flex:var(--r)_1_0%] bg-white p-2 pb-6 rounded-sm shadow-md ${rotations[i % rotations.length]}`}
             style={{ aspectRatio: photo.ratio, "--r": photo.ratio } as React.CSSProperties}
           >
             {photo.src ? (

@@ -38,7 +38,9 @@ export default function Footer() {
       <div>
       {isLight && (
         <p className="font-sans not-italic font-normal text-2xl sm:text-3xl tracking-wide mb-3 text-neutral-900">
-          ─────── *ੈ✩‧₊˚✧˖*°࿐
+          {/* A drawn hairline instead of box-drawing dashes, which fall back to a heavy font */}
+          <span aria-hidden className="inline-block w-[4.5em] h-px bg-current align-middle -translate-y-[0.15em] mr-[0.3em]" />
+          *ੈ✩‧₊˚✧˖*°࿐
         </p>
       )}
       <p className="font-serif text-2xl sm:text-3xl mb-2">

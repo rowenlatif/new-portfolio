@@ -108,7 +108,7 @@ export default function CineCirclePage() {
                 {["Mobile", "Case Study", "Shipped"].map((tag) => (
                   <span
                     key={tag}
-                    className="rounded-full border border-neutral-300 px-3 py-1 text-xs text-neutral-600"
+                    className="rounded-full bg-[#FCEEEB] px-3 py-1 text-xs text-rose-700"
                   >
                     {tag}
                   </span>
@@ -190,7 +190,8 @@ export default function CineCirclePage() {
               <p className="text-neutral-700 text-sm mb-10 max-w-2xl">
                 Fans already split their film talk across half a dozen apps — none
                 of which were built for it. I mapped where each one earns its keep,
-                and where the conversation falls through.
+                and where the conversation falls through. Click any logo to see a
+                deeper analysis of each one.
               </p>
               <CineCircleReel />
             </div>

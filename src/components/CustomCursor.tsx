@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 type RichCursor = { title: ReactNode; category: string };
-type CursorDetail = { label?: string | null; rich?: RichCursor | null };
+type CursorDetail = { label?: string | null; rich?: RichCursor | null; emoji?: string | null };
 
 type ScriptWord = {
   /** word index (split on spaces) that gets a bold script first letter */
@@ -63,12 +63,14 @@ export default function CustomCursor() {
   const wrapperRef = useRef<HTMLDivElement>(null);
   const [label, setLabel] = useState<string | null>(null);
   const [rich, setRich] = useState<RichCursor | null>(null);
+  const [emoji, setEmoji] = useState<string | null>(null);
   const [enabled, setEnabled] = useState(false);
   const pathname = usePathname();
 
   useEffect(() => {
     setLabel(null);
     setRich(null);
+    setEmoji(null);
   }, [pathname]);
 
   useEffect(() => {
@@ -88,12 +90,18 @@ export default function CustomCursor() {
     };
     const onCursorEvent = (e: Event) => {
       const detail = (e as CustomEvent<CursorDetail>).detail;
-      if (detail && "rich" in detail) {
+      if (detail && "emoji" in detail) {
+        setEmoji(detail.emoji ?? null);
+        setLabel(null);
+        setRich(null);
+      } else if (detail && "rich" in detail) {
         setRich(detail.rich ?? null);
         setLabel(null);
+        setEmoji(null);
       } else {
         setLabel(detail?.label ?? null);
         setRich(null);
+        setEmoji(null);
       }
     };
 
@@ -113,12 +121,22 @@ export default function CustomCursor() {
         className={[
           "absolute top-0 left-0 -translate-x-1/2 -translate-y-1/2 h-2.5 w-2.5 rounded-full bg-black",
           "transition-opacity duration-150 ease-out will-change-[opacity]",
-          label || rich ? "opacity-0" : "opacity-100",
+          label || rich || emoji ? "opacity-0" : "opacity-100",
         ].join(" ")}
       />
+      <span
+        aria-hidden
+        className={[
+          "absolute top-0 left-0 -translate-x-1/2 -translate-y-1/2 text-[28px] leading-none select-none",
+          "transition-[opacity,transform] duration-150 ease-out will-change-[opacity,transform]",
+          emoji ? "opacity-100 scale-100" : "opacity-0 scale-50",
+        ].join(" ")}
+      >
+        {emoji}
+      </span>
       <div
         className={[
-          "absolute top-0 left-0 -translate-x-1/2 -translate-y-1/2 h-10 rounded-md bg-black text-white",
+          "absolute top-0 left-0 -translate-x-1/2 -translate-y-1/2 h-10 rounded-md bg-olive text-white",
           "flex items-center justify-center whitespace-nowrap px-4 font-sans text-base",
           "transition-[opacity,transform] duration-150 ease-out will-change-[opacity,transform]",
           label ? "opacity-100 scale-100" : "opacity-0 scale-75",
@@ -140,7 +158,7 @@ export default function CustomCursor() {
         >
           {rich?.title} ↗
         </p>
-        <span className="bg-white rounded-lg px-1 py-0.5 text-[10px] tracking-wide text-black whitespace-nowrap">
+        <span className="bg-white rounded-lg px-1.5 py-0.5 text-xs tracking-wide text-black whitespace-nowrap">
           {rich?.category}
         </span>
       </div>
@@ -154,4 +172,8 @@ export function setCursorLabel(label: string | null) {
 
 export function setCursorRich(rich: RichCursor | null) {
   window.dispatchEvent(new CustomEvent<CursorDetail>("cursor:set", { detail: { rich } }));
+}
+
+export function setCursorEmoji(emoji: string | null) {
+  window.dispatchEvent(new CustomEvent<CursorDetail>("cursor:set", { detail: { emoji } }));
 }

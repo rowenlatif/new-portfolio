@@ -117,7 +117,7 @@ export default function CreativePage() {
   return (
     <main className="flex-1 px-10 py-10 grid grid-cols-1 lg:grid-cols-[160px_1fr] gap-10">
       <aside className="hidden lg:block">
-        <nav className="sticky top-[var(--sidebar-top)] transition-[top] duration-300 ease-out text-[11px] tracking-wide text-neutral-500 space-y-4">
+        <nav className="sticky top-[var(--sidebar-top)] transition-[top] duration-300 ease-out text-xs tracking-wide text-neutral-500 space-y-4">
           {sidebar.map((group, i) => (
             <div key={group.heading} className="intro-fade-up" style={{ animationDelay: `${0.5 + i * 0.06}s` }}>
               <p className="text-neutral-800 mb-1.5">{group.heading}</p>

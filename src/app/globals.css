@@ -124,35 +124,6 @@ body {
   mask-composite: intersect;
 }
 
-/* Confetti: up and out, then falling back down under its own weight. */
-@keyframes ticket-confetti {
-  0% {
-    opacity: 0;
-    transform: translate(-50%, -50%) scale(0.2) rotate(0deg);
-  }
-  12% {
-    opacity: 1;
-  }
-  55% {
-    transform: translate(
-        calc(-50% + var(--tx) * 0.6),
-        calc(-50% + var(--peak))
-      )
-      scale(var(--s)) rotate(calc(var(--r) * 0.55));
-  }
-  100% {
-    opacity: 0;
-    transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty)))
-      scale(calc(var(--s) * 0.85)) rotate(var(--r));
-  }
-}
-
-.ticket-confetti {
-  opacity: 0;
-  animation: ticket-confetti var(--dur, 900ms) cubic-bezier(0.15, 0.7, 0.35, 1)
-    var(--delay, 0ms) forwards;
-}
-
 /* --- CineCircle competitive analysis: slowly turning reel --- */
 @keyframes reel-spin {
   to {
@@ -170,13 +141,20 @@ body {
   animation: reel-spin 60s linear infinite;
 }
 
+/* Hovering the reel holds it still so a logo can be clicked. */
+.reel-ring:has(button:hover) ,
+.reel-ring:has(button:hover) .reel-upright,
+.reel-ring:has(button:focus-visible),
+.reel-ring:has(button:focus-visible) .reel-upright {
+  animation-play-state: paused;
+}
+
 /* Keeps each bubble upright while the ring turns underneath it. */
 .reel-upright {
   animation: reel-spin-reverse 60s linear infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ticket-confetti,
   .reel-ring,
   .reel-upright {
     animation: none;

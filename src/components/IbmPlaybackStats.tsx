@@ -1,25 +1,11 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
-/* The Playback at a glance: three metric cards that swoop in from the sides
-   of the screen once they scroll into view, and the team's reaction with a
-   Bob stamped on either side like a seal of approval. Each plays once. */
+/* The team's reaction to the Playback, with a Bob stamped on either side like
+   a seal of approval. Plays once. */
 
-const stats = [
-  { value: "80+", label: "Attendees" },
-  { value: "VPs", label: "In the room" },
-  { value: "1", label: "Deck requested" },
-];
-
-// Where each card starts: left from the left, middle from below, right from the right
-const FROM = [
-  "translate3d(-60vw, 40px, 0) rotate(-6deg)",
-  "translate3d(0, 120px, 0) rotate(0deg)",
-  "translate3d(60vw, 40px, 0) rotate(6deg)",
-];
-const EASE = "cubic-bezier(0.16, 1, 0.3, 1)";
 const STAMP_EASE = "cubic-bezier(0.34, 1.56, 0.64, 1)"; // overshoots, so it lands with a thud
 
 /* Flips to true the first time the element is 30% on screen */
@@ -47,31 +33,6 @@ function useSeenOnce<T extends HTMLElement>() {
   }, []);
 
   return [ref, shown] as const;
-}
-
-export default function IbmPlaybackStats() {
-  const [ref, shown] = useSeenOnce<HTMLDivElement>();
-
-  const swoop = (i: number): CSSProperties => ({
-    opacity: shown ? 1 : 0,
-    transform: shown ? "translate3d(0, 0, 0) rotate(0deg)" : FROM[i % FROM.length],
-    transition: `transform 1100ms ${EASE} ${i * 120}ms, opacity 600ms ease-out ${i * 120}ms`,
-  });
-
-  return (
-    <div ref={ref} className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-      {stats.map((m, i) => (
-        <div
-          key={m.label}
-          style={swoop(i)}
-          className="relative rounded-xl border border-[#e0e0e0] border-t-[3px] border-t-[#0f62fe] bg-white p-6 sm:p-8 will-change-transform motion-reduce:!transform-none motion-reduce:!opacity-100 motion-reduce:!transition-none"
-        >
-          <p className="font-serif text-4xl sm:text-5xl leading-none text-neutral-900 mb-4">{m.value}</p>
-          <p className="text-sm text-neutral-900">{m.label}</p>
-        </div>
-      ))}
-    </div>
-  );
 }
 
 const STAMP_AT = 300; // ms after the reaction scrolls into view

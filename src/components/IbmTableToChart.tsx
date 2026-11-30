@@ -142,18 +142,18 @@ export default function IbmTableToChart() {
           {Y_TICKS.map((t) => (
             <g key={t}>
               <line x1={PLOT.left} x2={PLOT.right} y1={py(t)} y2={py(t)} stroke={GRID} />
-              <text x={PLOT.left - 8} y={py(t)} textAnchor="end" dominantBaseline="middle" fontSize={10} fill={GRAY_70}>
+              <text x={PLOT.left - 8} y={py(t)} textAnchor="end" dominantBaseline="middle" fontSize={12} fill={GRAY_70}>
                 {t}
               </text>
             </g>
           ))}
           <line x1={PLOT.left} x2={PLOT.right} y1={PLOT.bottom} y2={PLOT.bottom} stroke={BASELINE} />
           {data.map((d, i) => (
-            <text key={d.date} x={px(i)} y={PLOT.bottom + 16} textAnchor="middle" fontSize={10} fill={GRAY_70}>
+            <text key={d.date} x={px(i)} y={PLOT.bottom + 16} textAnchor="middle" fontSize={12} fill={GRAY_70}>
               {d.date}
             </text>
           ))}
-          <text x={(PLOT.left + PLOT.right) / 2} y={H - 10} textAnchor="middle" fontSize={10} fontWeight={600} fill={GRAY_100}>
+          <text x={(PLOT.left + PLOT.right) / 2} y={H - 10} textAnchor="middle" fontSize={12} fontWeight={600} fill={GRAY_100}>
             Date
           </text>
         </g>

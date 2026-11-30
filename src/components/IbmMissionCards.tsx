@@ -188,7 +188,7 @@ export default function IbmMissionCards() {
           </div>
           {/* Titles stay on one line: sized off the text column's width (cqi), capped at text-lg */}
           <div className="@container min-w-0 flex-1 p-5 flex flex-col justify-center">
-            <h3 className="font-serif whitespace-nowrap leading-snug mb-2 text-[clamp(0.7rem,5.4cqi,1.125rem)]">{c.title}</h3>
+            <h3 className="font-serif whitespace-nowrap leading-snug mb-2 text-[clamp(0.75rem,5.4cqi,1.125rem)]">{c.title}</h3>
             <p className="text-xs text-neutral-500 leading-relaxed text-pretty">{c.body}</p>
           </div>
         </div>

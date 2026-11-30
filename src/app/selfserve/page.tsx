@@ -3,6 +3,7 @@ import Link from "next/link";
 import ScrollProgress from "@/components/ScrollProgress";
 import CaseStudyContents from "@/components/CaseStudyContents";
 import FlipBook from "@/components/FlipBook";
+import HoverVideo from "@/components/HoverVideo";
 import { selfServeBrandbook } from "@/components/brandbooks";
 
 const OLIVE = "#6a7040";
@@ -33,16 +34,19 @@ const solutionTiles = [
     title: "Cross-Platform Workflows",
     video: "/videos/selfserve/cross-platform-workflows.mp4",
     aspect: "1422/1584",
+    cover: "last" as const,
   },
   {
     title: "Search & Filtering",
     video: "/videos/selfserve/search-filtering.mp4",
     aspect: "1266/446",
+    cover: "last" as const,
   },
   {
     title: "AI Task Creation",
     video: "/videos/selfserve/ai-task-creation.mp4",
     aspect: "1430/962",
+    cover: "last" as const,
   },
 ];
 
@@ -121,7 +125,7 @@ export default function SelfServePage() {
                 {tags.map((t) => (
                   <span
                     key={t}
-                    className="rounded-full border border-neutral-300 px-3 py-1 text-xs text-neutral-600"
+                    className="rounded-full bg-[#B2BE9E]/35 px-3 py-1 text-xs text-olive"
                   >
                     {t}
                   </span>
@@ -163,7 +167,7 @@ export default function SelfServePage() {
 
         {/* PROBLEM */}
         <section id="problem" className="pt-20 sm:pt-28 mb-24 max-w-3xl mx-auto text-center">
-          <p className="text-xs tracking-wide text-olive mb-3">PROBLEM</p>
+          <p className="text-xs font-medium tracking-wide text-olive mb-3">PROBLEM</p>
           <h2 className="font-serif text-2xl sm:text-3xl mb-4">
             Hotel task management is outdated, slow, and clunky
           </h2>
@@ -176,7 +180,7 @@ export default function SelfServePage() {
 
         {/* SOLUTION */}
         <section id="solution" className="mb-24">
-          <p className="text-xs tracking-wide text-olive mb-3">SOLUTION</p>
+          <p className="text-xs font-medium tracking-wide text-olive mb-3">SOLUTION</p>
           <h2 className="font-serif text-2xl sm:text-3xl mb-4 max-w-2xl">
             AI-powered task hub transforming hotel operations into real-time visibility
           </h2>
@@ -194,12 +198,9 @@ export default function SelfServePage() {
                 }`}
               >
                 <h3 className="font-serif text-lg">{tile.title}</h3>
-                <video
+                <HoverVideo
                   src={tile.video}
-                  autoPlay
-                  loop
-                  muted
-                  playsInline
+                  cover={tile.cover}
                   className="w-full rounded-md object-cover"
                   style={{ aspectRatio: tile.aspect }}
                 />
@@ -210,7 +211,7 @@ export default function SelfServePage() {
 
         {/* FEATURES */}
         <section id="features" className="mb-24">
-          <p className="text-xs tracking-wide text-olive mb-3">FEATURES</p>
+          <p className="text-xs font-medium tracking-wide text-olive mb-3">FEATURES</p>
           <h2 className="font-serif text-2xl sm:text-3xl mb-4 max-w-2xl">
             AI-powered task hub transforming hotel operations into real-time visibility
           </h2>
@@ -254,7 +255,7 @@ export default function SelfServePage() {
         {/* IDEATION */}
         {SHOW_IDEATION && (
           <section id="ideation" className="mb-24">
-            <p className="text-xs tracking-wide text-olive mb-3">IDEATION</p>
+            <p className="text-xs font-medium tracking-wide text-olive mb-3">IDEATION</p>
             <h2 className="font-serif text-2xl sm:text-3xl mb-4">Design is an iterative process</h2>
             <p className="text-sm text-neutral-500 leading-relaxed max-w-2xl mb-10">
               I moved from manual bulk task creation to AI-assisted chat with live preview, allowing
@@ -263,7 +264,7 @@ export default function SelfServePage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
               <div>
-                <p className="text-xs text-black mb-2 tracking-wide text-center">BEFORE</p>
+                <p className="text-xs font-medium text-black mb-2 tracking-wide text-center">BEFORE</p>
                 <div className="relative w-full h-[280px] sm:h-[360px] rounded-md overflow-hidden">
                   <div className="absolute inset-x-0 top-0" style={{ height: "calc(100% + 40px)" }}>
                     <Image
@@ -277,7 +278,7 @@ export default function SelfServePage() {
                 <ul className="mt-4 space-y-2">
                   {beforePoints.map((p) => (
                     <li key={p} className="flex items-center gap-2">
-                      <span className="flex items-center justify-center w-5 h-5 rounded-full bg-[#E8998D] text-white text-[10px] shrink-0">
+                      <span className="flex items-center justify-center w-5 h-5 rounded-full bg-[#E8998D] text-white text-xs shrink-0">
                         ✕
                       </span>
                       <span className="text-base text-black">{p}</span>
@@ -286,7 +287,7 @@ export default function SelfServePage() {
                 </ul>
               </div>
               <div>
-                <p className="text-xs text-black mb-2 tracking-wide text-center">AFTER</p>
+                <p className="text-xs font-medium text-black mb-2 tracking-wide text-center">AFTER</p>
                 <div className="relative w-full h-[280px] sm:h-[360px] rounded-md overflow-hidden">
                   <div className="absolute inset-x-0 top-0" style={{ height: "calc(100% + 40px)" }}>
                     <Image
@@ -315,7 +316,7 @@ export default function SelfServePage() {
         {/* BRANDBOOK */}
         <section id="brandbook" className="mb-24 pt-10">
           <div className="max-w-2xl mb-12">
-            <p className="text-xs tracking-wide text-olive mb-3">BRANDBOOK</p>
+            <p className="text-xs font-medium tracking-wide text-olive mb-3">BRANDBOOK</p>
             <h2 className="font-serif text-2xl sm:text-3xl mb-4">The visual language behind SelfServe</h2>
             <p className="text-sm text-neutral-500 leading-relaxed">
               I took a lot of ownership over these pages, though like everything on SelfServe it was a
@@ -328,7 +329,7 @@ export default function SelfServePage() {
 
         {/* OUTCOME */}
         <section id="outcome" className="py-8 sm:py-12 mb-24 max-w-3xl mx-auto text-center">
-          <p className="text-xs tracking-wide text-olive mb-3">OUTCOME</p>
+          <p className="text-xs font-medium tracking-wide text-olive mb-3">OUTCOME</p>
           <h2 className="font-serif text-2xl sm:text-3xl mb-4">
             So, what did all this work accomplish?
           </h2>
@@ -342,7 +343,7 @@ export default function SelfServePage() {
 
         {/* REFLECTIONS */}
         <section id="reflection" className="mb-24">
-          <p className="text-xs tracking-wide text-olive mb-3">REFLECTIONS</p>
+          <p className="text-xs font-medium tracking-wide text-olive mb-3">REFLECTIONS</p>
           <h2 className="font-serif text-2xl sm:text-3xl mb-4">Mistakes, Metrics, and Moving Forward…</h2>
           <p className="text-sm text-neutral-500 leading-relaxed max-w-2xl mb-10">
             Building for real hotel staff taught me lessons no design course ever could.

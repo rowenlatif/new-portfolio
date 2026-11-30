@@ -7,7 +7,7 @@ import { setCursorLabel } from "@/components/CustomCursor";
 import ScrollProgress from "@/components/ScrollProgress";
 import IbmTableToChart from "@/components/IbmTableToChart";
 import IbmMissionCards from "@/components/IbmMissionCards";
-import IbmPlaybackStats, { TeamReaction } from "@/components/IbmPlaybackStats";
+import { TeamReaction } from "@/components/IbmPlaybackStats";
 import IbmBookshelf from "@/components/IbmBookshelf";
 import BlueSweepText from "@/components/BlueSweepText";
 
@@ -167,7 +167,7 @@ export default function IbmPage() {
                 {tags.map((t) => (
                   <span
                     key={t}
-                    className="rounded-full border border-neutral-300 px-3 py-1 text-xs text-neutral-600"
+                    className="rounded-full bg-[#edf5ff] px-3 py-1 text-xs text-[#0f62fe]"
                   >
                     {t}
                   </span>
@@ -248,21 +248,21 @@ export default function IbmPage() {
 
         {/* Business impact */}
         <section className="mb-32 sm:mb-40">
-          <div className="max-w-2xl mb-10">
+          <div className="max-w-3xl">
             <p className="text-xs tracking-wide text-[#0f62fe] mb-3">BUSINESS IMPACT</p>
+            {/* The Playback in one line, the key facts swept blue like the problem statement */}
             <h2 className="font-serif text-2xl sm:text-3xl leading-snug text-balance mb-6">
-              Exactly what customers had been asking for
+              At a mid-project Playback, I presented to{" "}
+              <span className="whitespace-nowrap"><BlueSweepText>80+ people</BlueSweepText></span> across the AI team, with{" "}
+              <BlueSweepText delay={450}>VPs in the room</BlueSweepText>. Afterwards, the team{" "}
+              <BlueSweepText delay={900}>asked for my slide decks</BlueSweepText>.
             </h2>
-            <p className="text-sm text-neutral-500 leading-relaxed text-pretty">
-              At a mid-project Playback, I presented the work to 80+ people across the AI team, VPs
-              included. It was one of the most visible moments of my time at IBM, and afterwards the
-              team asked for a copy of my slide decks. The feedback that came back said it best: this
-              was exactly what a big university client, and other customers, had been asking for.
+            <p className="max-w-2xl text-sm text-neutral-500 leading-relaxed text-pretty">
+              It was one of the most visible moments of my time at IBM, and the feedback that came back
+              said it best: this was exactly what a big university client, and other customers, had been
+              asking for.
             </p>
           </div>
-
-          {/* The Playback at a glance */}
-          <IbmPlaybackStats />
 
           {/* The team's reaction */}
           <div className="py-16 sm:py-20">

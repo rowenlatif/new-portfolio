@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { setCursorLabel, setCursorRich, ScriptAccentText } from "@/components/CustomCursor";
 import { triggerProjectTransition } from "@/components/ProjectTransitionOverlay";
 import HeroImageTrail from "@/components/HeroImageTrail";
+import HoverGif from "@/components/HoverGif";
 import { CASE_STUDIES_ID } from "@/components/Nav";
 
 const clusters = [
@@ -52,10 +53,11 @@ const projects = [
     title: <>AI Data Visualizations for Fortune 500 Asset Management</>,
     tags: ["Dashboards", "Desktop"],
     image: "/images/ibm/eye-bee-m-sky.gif",
+    still: "/images/ibm/eye-bee-m-still.png",
     animated: true,
     imageBg: "bg-[#e0f2fe]",
     color: "#e0f2fe",
-    cursor: "View now",
+    cursor: "View now ↗",
     isLogo: false,
   },
   {
@@ -67,7 +69,7 @@ const projects = [
     inset: { width: 2880, height: 2048 },
     imageBg: "bg-[#B2BE9E]",
     color: "#B2BE9E",
-    cursor: "View now",
+    cursor: "View now ↗",
     isLogo: false,
   },
   {
@@ -79,7 +81,7 @@ const projects = [
     inset: { width: 1387, height: 866, size: "w-[85%]", hover: "group-hover/img:scale-105" },
     imageBg: "bg-[#FCEEEB]",
     color: "#FCEEEB",
-    cursor: "View now",
+    cursor: "View now ↗",
     isLogo: false,
   },
   {
@@ -188,18 +190,17 @@ export default function Home() {
         className="intro-slide-up relative z-10 isolate overflow-hidden bg-white border-t border-white/70 rounded-t-[2rem] rounded-b-[2rem] shadow-[0_-20px_40px_-20px_rgba(0,0,0,0.2),0_20px_40px_-20px_rgba(0,0,0,0.2)] px-10 pt-14 pb-24 scroll-mt-24"
         style={{ animationDelay: "0.75s" }}
       >
-        <h2 className="font-serif text-3xl sm:text-4xl mb-6">Product Design Case Studies</h2>
+        <h2 className="font-serif text-3xl sm:text-4xl mb-6">Case Studies</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-16 sm:gap-y-20">
             {projects.filter((project) => !project.hidden).map((project) => {
               // Inset cards show the screenshot centered on the card's background instead of filling it.
               // Animated cards fill the card; the card colour matches the GIF's own light-blue ground.
-              const media = project.animated ? (
-                <Image
-                  src={project.image}
+              const media = project.animated && project.still ? (
+                <HoverGif
+                  still={project.still}
+                  gif={project.image}
                   alt={typeof project.label === "string" ? project.label : "project thumbnail"}
-                  fill
-                  unoptimized
-                  className="object-cover group-hover/img:scale-110 transition-transform duration-500 ease-out"
+                  className="group-hover/img:scale-110 transition-transform duration-500 ease-out"
                 />
               ) : project.inset ? (
                 <Image
@@ -253,7 +254,7 @@ export default function Home() {
                         {project.tags.map((tag) => (
                           <span
                             key={tag}
-                            className="text-xs font-serif rounded-full border border-neutral-300 px-4 py-2 text-neutral-600"
+                            className="text-xs font-sans rounded-full bg-[#B2BE9E]/35 px-4 py-2 text-olive"
                           >
                             {tag}
                           </span>

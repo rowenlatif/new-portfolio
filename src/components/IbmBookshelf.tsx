@@ -167,6 +167,8 @@ export default function IbmBookshelf() {
             style={{
               left: `${w.x}%`,
               top: `${w.y}%`,
+              // The stage is scaled down to fit; counter it so the chips never read below 12px
+              fontSize: Math.max(12, 12 / scale),
               transform: "translateX(-50%)",
               opacity: stage === "settled" ? 1 : 0,
               transition: `opacity 700ms ease-out ${300 + i * 140}ms`,

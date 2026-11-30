@@ -1,7 +1,7 @@
 import Image from "next/image";
 import AboutIntro from "@/components/AboutIntro";
 
-type Photo = { src: string | null; ratio: number; caption: string };
+type Photo = { src: string | null; ratio: number; caption: string; hidden?: boolean };
 
 const generatePhotos: Photo[] = [
   { src: "/images/about/generate-1.jpg", ratio: 278.92 / 179.36, caption: "The Cinecircle Team!" },
@@ -19,12 +19,13 @@ const ktpPhotos: Photo[] = [
   { src: "/images/about/ktp-5.jpg", ratio: 198 / 243, caption: "Relaxing retreat" },
 ];
 
+// The last two are hidden for now; drop `hidden` to show them again
 const notionPhotos: Photo[] = [
   { src: "/images/about/notion-1.webp", ratio: 1024 / 1365, caption: "So many Notion mugs" },
   { src: "/images/about/notion-2.webp", ratio: 1024 / 1365, caption: "Making the best of 2026" },
   { src: "/images/about/notion-3.webp", ratio: 1024 / 768, caption: "Cupcakes and swag" },
-  { src: "/images/about/notion-4.png", ratio: 957 / 1644, caption: "Hosting the Build-a-Thon" },
-  { src: "/images/about/notion-5.png", ratio: 1392 / 1130, caption: "Noodle with Notion: 418 went!" },
+  { src: "/images/about/notion-4.png", ratio: 957 / 1644, caption: "Hosting the Build-a-Thon", hidden: true },
+  { src: "/images/about/notion-5.png", ratio: 1392 / 1130, caption: "Noodle with Notion: 418 went!", hidden: true },
 ];
 
 // Below md the row scrolls sideways; from md up each frame flex-grows by its aspect ratio,
@@ -59,7 +60,7 @@ function Community({
         <p className="text-sm text-neutral-600 leading-relaxed">{children}</p>
       </div>
       <div className="flex gap-6 pb-4 overflow-x-auto md:overflow-visible">
-        {photos.map((photo, i) => (
+        {photos.filter((photo) => !photo.hidden).map((photo, i) => (
           <div
             key={photo.src ?? `placeholder-${i}`}
             className={`group relative shrink-0 h-48 sm:h-56 md:h-auto md:shrink md:min-w-0 md:[flex:var(--r)_1_0%] bg-white p-2 pb-6 rounded-sm shadow-md ${rotations[i % rotations.length]}`}

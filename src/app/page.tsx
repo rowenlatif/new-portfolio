@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { setCursorLabel, setCursorRich, ScriptAccentText } from "@/components/CustomCursor";
 import { triggerProjectTransition } from "@/components/ProjectTransitionOverlay";
 import HeroImageTrail from "@/components/HeroImageTrail";
-import HoverGif from "@/components/HoverGif";
+import HoverVideo from "@/components/HoverVideo";
 import { CASE_STUDIES_ID } from "@/components/Nav";
 
 const clusters = [
@@ -52,11 +52,10 @@ const projects = [
     href: "/ibm",
     title: <>AI Data Visualizations for Fortune 500 Asset Management</>,
     tags: ["Dashboards", "Desktop"],
-    image: "/images/ibm/eye-bee-m-sky.gif",
-    still: "/images/ibm/eye-bee-m-still.png",
-    animated: true,
-    imageBg: "bg-[#e0f2fe]",
-    color: "#e0f2fe",
+    image: "",
+    video: "/videos/ibm/ibm-logo.mp4",
+    imageBg: "bg-[#f5f5f5]",
+    color: "#f5f5f5",
     cursor: "View now ↗",
     isLogo: false,
   },
@@ -194,13 +193,11 @@ export default function Home() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-16 sm:gap-y-20">
             {projects.filter((project) => !project.hidden).map((project) => {
               // Inset cards show the screenshot centered on the card's background instead of filling it.
-              // Animated cards fill the card; the card colour matches the GIF's own light-blue ground.
-              const media = project.animated && project.still ? (
-                <HoverGif
-                  still={project.still}
-                  gif={project.image}
-                  alt={typeof project.label === "string" ? project.label : "project thumbnail"}
-                  className="group-hover/img:scale-110 transition-transform duration-500 ease-out"
+              // Video cards fill the card and play on hover; the card colour matches the clip's own grey ground.
+              const media = project.video ? (
+                <HoverVideo
+                  src={project.video}
+                  className="absolute inset-0 w-full h-full object-cover group-hover/img:scale-110 transition-transform duration-500 ease-out"
                 />
               ) : project.inset ? (
                 <Image

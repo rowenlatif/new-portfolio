@@ -2,11 +2,9 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
 import { setCursorLabel } from "@/components/CustomCursor";
 import ScrollProgress from "@/components/ScrollProgress";
 import IbmTableToChart from "@/components/IbmTableToChart";
-import IbmMissionCards from "@/components/IbmMissionCards";
 import { TeamReaction } from "@/components/IbmPlaybackStats";
 import IbmBookshelf from "@/components/IbmBookshelf";
 import BlueSweepText from "@/components/BlueSweepText";
@@ -49,96 +47,6 @@ const photos = [
   },
 ];
 
-// Web3Forms emails each submission to rowenlatif@gmail.com. The access key is
-// public by design; it can only send to that inbox.
-const WEB3FORMS_KEY = "ce3054e0-d8c0-47a7-b16a-fb3b9ff4b686";
-
-function AccessRequestForm() {
-  const [email, setEmail] = useState("");
-  const [note, setNote] = useState("");
-  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
-
-  if (status === "sent") {
-    return (
-      <p className="text-sm text-neutral-800">
-        Thanks! I&apos;ll be in touch soon.
-      </p>
-    );
-  }
-
-  return (
-    <form
-      onSubmit={async (e) => {
-        e.preventDefault();
-        setStatus("sending");
-        try {
-          const res = await fetch("https://api.web3forms.com/submit", {
-            method: "POST",
-            headers: { "Content-Type": "application/json", Accept: "application/json" },
-            body: JSON.stringify({
-              access_key: WEB3FORMS_KEY,
-              subject: "IBM case study walkthrough request",
-              from_name: "rowenlatif.com",
-              email,
-              replyto: email,
-              message: `${email} would like a walkthrough of the IBM Maximo case study.\n\n${note.trim() || "No note"}`,
-              botcheck: (e.currentTarget.elements.namedItem("botcheck") as HTMLInputElement | null)?.checked ?? false,
-            }),
-          });
-          const data = await res.json();
-          setStatus(data.success ? "sent" : "error");
-        } catch {
-          setStatus("error");
-        }
-      }}
-      className="flex flex-col gap-2"
-    >
-      {/* Honeypot: hidden from people, ticked by bots, rejected by Web3Forms */}
-      <input type="checkbox" name="botcheck" className="hidden" tabIndex={-1} autoComplete="off" />
-      <label htmlFor="access-email" className="sr-only">
-        Your email
-      </label>
-      <input
-        id="access-email"
-        type="email"
-        required
-        value={email}
-        onChange={(e) => setEmail(e.target.value)}
-        placeholder="you@company.com"
-        className="w-full rounded-full border border-neutral-300 bg-white px-4 py-2 text-sm text-neutral-900 placeholder:text-neutral-400 outline-none focus:border-neutral-600 transition-colors"
-      />
-      <label htmlFor="access-note" className="sr-only">
-        Add a note (optional)
-      </label>
-      <textarea
-        id="access-note"
-        rows={2}
-        value={note}
-        onChange={(e) => setNote(e.target.value)}
-        placeholder="Add a note (optional)"
-        className="w-full resize-none rounded-2xl border border-neutral-300 bg-white px-4 py-2 text-sm text-neutral-900 placeholder:text-neutral-400 outline-none focus:border-neutral-600 transition-colors"
-      />
-      <button
-        type="submit"
-        disabled={status === "sending"}
-        className="self-center rounded-full bg-neutral-900 px-5 py-2 text-sm text-white hover:bg-neutral-700 disabled:opacity-60 transition-colors"
-      >
-        {status === "sending" ? "Sending…" : "Request access"}
-      </button>
-      {status === "error" && (
-        <p className="text-xs text-neutral-600">
-          Something went wrong. You can email me directly at{" "}
-          <a href="mailto:rowenlatif@gmail.com" className="underline">
-            rowenlatif@gmail.com
-          </a>
-          .
-        </p>
-      )}
-    </form>
-  );
-}
-
-
 export default function IbmPage() {
   return (
     <main className="flex-1 px-6 sm:px-10 lg:pl-24 lg:pr-20 xl:pl-32 xl:pr-28 py-10">
@@ -146,15 +54,16 @@ export default function IbmPage() {
 
       {/* Inset by the width of the contents column other case studies have (140px + 40px gap), on both sides */}
       <div id="top" className="lg:px-[180px]">
-        {/* Hero banner — the GIF carries its own light-blue ground; the box matches it so no seam shows while it loads */}
-        <div className="relative w-full h-[220px] sm:h-[320px] lg:h-[420px] rounded-sm overflow-hidden bg-[#e0f2fe] mb-10">
-          <Image
-            src="/images/ibm/eye-bee-m-sky.gif"
-            alt="Animated IBM logo drawn as an eye, a bee and the letter M"
-            fill
-            unoptimized
-            priority
-            className="object-cover"
+        {/* Hero banner — the clip carries its own grey ground; the box matches it so no seam shows while it loads */}
+        <div className="relative w-full h-[220px] sm:h-[320px] lg:h-[420px] rounded-sm overflow-hidden bg-[#f5f5f5] mb-10">
+          <video
+            src="/videos/ibm/ibm-logo.mp4"
+            autoPlay
+            loop
+            muted
+            playsInline
+            aria-label="Animated IBM logo"
+            className="absolute inset-0 w-full h-full object-cover"
           />
         </div>
 
@@ -246,21 +155,23 @@ export default function IbmPage() {
           <IbmBookshelf />
         </section>
 
-        {/* Business impact */}
+        {/* Business impact, and the rapid prototyping with Bob that got it there */}
         <section className="mb-32 sm:mb-40">
           <div className="max-w-3xl">
             <p className="text-xs tracking-wide text-[#0f62fe] mb-3">BUSINESS IMPACT</p>
             {/* The Playback in one line, the key facts swept blue like the problem statement */}
             <h2 className="font-serif text-2xl sm:text-3xl leading-snug text-balance mb-6">
-              At a mid-project Playback, I presented to{" "}
-              <span className="whitespace-nowrap"><BlueSweepText>80+ people</BlueSweepText></span> across the AI team, with{" "}
-              <BlueSweepText delay={450}>VPs in the room</BlueSweepText>. Afterwards, the team{" "}
+              <BlueSweepText>Prototyping rapidly with Bob</BlueSweepText>, I brought working concepts to a
+              mid-project Playback for{" "}
+              <span className="whitespace-nowrap"><BlueSweepText delay={450}>80+ people</BlueSweepText></span> across the AI
+              team, with VPs in the room. Afterwards, the client{" "}
               <BlueSweepText delay={900}>asked for my slide decks</BlueSweepText>.
             </h2>
             <p className="max-w-2xl text-sm text-neutral-500 leading-relaxed text-pretty">
-              It was one of the most visible moments of my time at IBM, and the feedback that came back
-              said it best: this was exactly what a big university client, and other customers, had been
-              asking for.
+              Building with Bob let me go from idea to interactive prototype fast enough to test, refine,
+              and test again, so instead of static mockups, the room saw real interactions. It was one of
+              the most visible moments of my time at IBM, and the feedback that came back said it best:
+              this was exactly what a big university client, and other customers, had been asking for.
             </p>
           </div>
 
@@ -292,67 +203,17 @@ export default function IbmPage() {
           </figure>
         </section>
 
-        {/* Locked preview — the real work stays private until we talk */}
-        <section className="mb-32 sm:mb-40">
-          <div className="max-w-2xl mb-10">
-            <p className="text-xs tracking-wide text-[#0f62fe] mb-3">UNDER WRAPS</p>
-            <h2 className="font-serif text-2xl sm:text-3xl leading-snug text-balance mb-6">
-              Want the full walkthrough?
-            </h2>
-            <p className="text-sm text-neutral-500 leading-relaxed text-pretty">
-              This work is locked for now. Leave your email if you&apos;d like to hear more, and
-              I&apos;d be happy to walk you through everything.
-            </p>
-          </div>
-
-          <div className="flex flex-col md:flex-row gap-4">
-            {/* The rest of the mission, stacked beside the lock */}
-            <div className="md:w-[44%] shrink-0 flex flex-col">
-              <IbmMissionCards />
-            </div>
-            {/* Stretches to the cards' height; min-h keeps room for the form */}
-            <div className="relative flex-1 min-h-[520px] rounded-xl border border-neutral-200 overflow-hidden">
-              <Image
-                src="/images/ibm/dashboard.png"
-                alt=""
-                aria-hidden
-                fill
-                sizes="(min-width: 1024px) 70vw, 90vw"
-                className="object-cover blur-xl scale-110 select-none pointer-events-none"
-              />
-              <div className="absolute inset-0 bg-white/50 flex items-center justify-center px-6">
-                <div className="w-full max-w-md text-center">
-                  <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-white/90 shadow-[0_8px_24px_-8px_rgba(0,0,0,0.25)] ring-1 ring-black/5">
-                    <svg
-                      aria-hidden
-                      viewBox="0 0 24 24"
-                      className="h-7 w-7 text-neutral-800"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth={1.6}
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
-                      <rect x="4.5" y="10.5" width="15" height="10" rx="2" />
-                      <path d="M8 10.5V7a4 4 0 0 1 8 0v3.5" />
-                      <circle cx="12" cy="15.5" r="1.2" fill="currentColor" stroke="none" />
-                    </svg>
-                  </div>
-                  <AccessRequestForm />
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
         {/* In progress */}
         <section className="mb-24">
           <div className="max-w-2xl mx-auto text-center mb-12 sm:mb-16">
             <p className="text-xs tracking-wide text-[#0f62fe] mb-3">IN THE WORKS</p>
             <h2 className="font-serif text-2xl sm:text-3xl mb-4">A look inside my time at IBM</h2>
             <p className="text-sm text-neutral-500 leading-relaxed">
-              The full case study is still in progress while my work at IBM continues. In the meantime,
-              here are a few moments from my time on the team so far.
+              If you&apos;d like to see the full case study, feel free to reach out at{" "}
+              <a href="mailto:rowenlatif@gmail.com" className="font-semibold text-neutral-900 hover:text-[#0f62fe] transition-colors">
+                rowenlatif@gmail.com
+              </a>
+              . In the meantime, here are a few moments from my time on the team so far.
             </p>
           </div>
 

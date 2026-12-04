@@ -262,3 +262,12 @@ iframe.instagram-media {
   mask-image: linear-gradient(to top, black 20%, transparent);
   -webkit-mask-image: linear-gradient(to top, black 20%, transparent);
 }
+
+/* Instagram mock: the heart that pops on a double-tap like */
+@keyframes ig-heart {
+  0% { transform: scale(0); opacity: 0; }
+  15% { transform: scale(1.2); opacity: 1; }
+  30% { transform: scale(0.95); }
+  45%, 75% { transform: scale(1); opacity: 1; }
+  100% { transform: scale(0.6); opacity: 0; }
+}

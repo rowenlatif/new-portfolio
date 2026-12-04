@@ -3,7 +3,7 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
 import { ScriptAccentText, setCursorRich } from "@/components/CustomCursor";
-import InstagramEmbed from "@/components/InstagramEmbed";
+import KtpInstagramPhone from "@/components/KtpInstagramPhone";
 import FlipBook from "@/components/FlipBook";
 import { cineCircleBrandbook, selfServeBrandbook } from "@/components/brandbooks";
 import { useLightbox, ZoomTrigger, type LightboxImage } from "@/components/Lightbox";
@@ -59,6 +59,7 @@ function InstagramIcon() {
   );
 }
 
+// The posts I designed for @ktpneu, shown as the only posts on a mock profile
 const graphicDesignPosts = [
   "https://www.instagram.com/p/DbrXBE9EeJv/",
   "https://www.instagram.com/p/DXdYSe1je_G/",
@@ -208,21 +209,24 @@ export default function CreativePage() {
           {nodi.element}
         </section>
 
-        <section id="cinecircle" className="pt-16 mb-24 scroll-mt-24">
+        {/* Both books side by side */}
+        <section id="brandbooks" className="pt-16 mb-24 scroll-mt-24">
           <p className="font-serif text-2xl mb-2">Brandbooks</p>
-          <h3 className="text-lg font-normal mb-2">CineCircle</h3>
-          <p className="text-base text-neutral-500 max-w-xl mb-8">
-            The visual identity for CineCircle, a social app for Indian cinema fans.
+          <p className="text-base text-neutral-500 max-w-xl mb-10 text-pretty">
+            Every product I design gets a brand to match. These books capture the identities I built for
+            CineCircle, a social app for Indian cinema fans, and SelfServe, an AI-powered operations
+            platform for boutique hotels, so anyone building on them can speak the same visual language.
           </p>
-          <FlipBook pages={cineCircleBrandbook} alt="CineCircle brandbook" />
-        </section>
-
-        <section id="selfserve" className="mb-24 scroll-mt-24">
-          <h3 className="text-lg font-normal mb-2">SelfServe</h3>
-          <p className="text-base text-neutral-500 max-w-xl mb-8">
-            Brand guidelines for SelfServe, an AI-powered operations platform for boutique hotels.
-          </p>
-          <FlipBook pages={selfServeBrandbook} alt="SelfServe brandbook" />
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-16 md:gap-10">
+            <div id="cinecircle" className="scroll-mt-24">
+              <h3 className="text-lg font-normal mb-6 text-center">CineCircle</h3>
+              <FlipBook pages={cineCircleBrandbook} alt="CineCircle brandbook" />
+            </div>
+            <div id="selfserve" className="scroll-mt-24">
+              <h3 className="text-lg font-normal mb-6 text-center">SelfServe</h3>
+              <FlipBook pages={selfServeBrandbook} alt="SelfServe brandbook" />
+            </div>
+          </div>
         </section>
 
         <section id="website-redesign" className="mb-24 scroll-mt-24">
@@ -320,14 +324,12 @@ export default function CreativePage() {
             everything rooted in the techy, web-inspired identity I built for the org.
           </p>
           <div className="flex gap-3 mb-6">
-            <IconLink href="https://www.ktpneu.org/" label="Kappa Theta Pi Instagram">
+            <IconLink href="https://www.instagram.com/ktpneu/" label="Kappa Theta Pi Instagram">
               <InstagramIcon />
             </IconLink>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {graphicDesignPosts.map((url) => (
-              <InstagramEmbed key={url} url={url} />
-            ))}
+          <div className="flex justify-center py-6">
+            <KtpInstagramPhone posts={graphicDesignPosts} />
           </div>
         </section>
       </div>

@@ -3,7 +3,7 @@
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
-type RichCursor = { title: ReactNode; category: string };
+type RichCursor = { title: ReactNode; category?: string };
 type CursorDetail = { label?: string | null; rich?: RichCursor | null; emoji?: string | null };
 
 type ScriptWord = {
@@ -59,12 +59,17 @@ export function ScriptAccentText({ text, scriptWords }: { text: string; scriptWo
   );
 }
 
+const INTERACTIVE =
+  'a, button, summary, label, select, input, textarea, video[controls], [role="button"], [role="link"], [role="tab"], [tabindex]:not([tabindex="-1"])';
+
 export default function CustomCursor() {
   const wrapperRef = useRef<HTMLDivElement>(null);
   const [label, setLabel] = useState<string | null>(null);
   const [rich, setRich] = useState<RichCursor | null>(null);
   const [emoji, setEmoji] = useState<string | null>(null);
   const [enabled, setEnabled] = useState(false);
+  const [overInteractive, setOverInteractive] = useState(false);
+  const [pressed, setPressed] = useState(false);
   const pathname = usePathname();
 
   useEffect(() => {
@@ -105,11 +110,25 @@ export default function CustomCursor() {
       }
     };
 
+    // Grow the dot over anything clickable that doesn't set its own cursor (opt out with data-cursor-plain)
+    const onOver = (e: MouseEvent) => {
+      const target = e.target instanceof Element ? e.target : null;
+      setOverInteractive(Boolean(target?.closest(INTERACTIVE)) && !target?.closest("[data-cursor-plain]"));
+    };
+    const onDown = () => setPressed(true);
+    const onUp = () => setPressed(false);
+
     window.addEventListener("mousemove", move);
     window.addEventListener("cursor:set", onCursorEvent);
+    window.addEventListener("mouseover", onOver);
+    window.addEventListener("mousedown", onDown);
+    window.addEventListener("mouseup", onUp);
     return () => {
       window.removeEventListener("mousemove", move);
       window.removeEventListener("cursor:set", onCursorEvent);
+      window.removeEventListener("mouseover", onOver);
+      window.removeEventListener("mousedown", onDown);
+      window.removeEventListener("mouseup", onUp);
     };
   }, [enabled]);
 
@@ -119,10 +138,13 @@ export default function CustomCursor() {
     <div ref={wrapperRef} className="fixed top-0 left-0 z-[100] pointer-events-none will-change-transform">
       <div
         className={[
-          "absolute top-0 left-0 -translate-x-1/2 -translate-y-1/2 h-2.5 w-2.5 rounded-full bg-black",
-          "transition-opacity duration-150 ease-out will-change-[opacity]",
+          "absolute top-0 left-0 rounded-full border",
+          "transition-[width,height,background-color,border-color,opacity,scale] duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)]",
+          overInteractive ? "h-9 w-9 bg-black/10 border-neutral-200" : "h-2.5 w-2.5 bg-black border-black",
+          pressed ? "scale-[0.8]" : "scale-100",
           label || rich || emoji ? "opacity-0" : "opacity-100",
         ].join(" ")}
+        style={{ translate: "-50% -50%" }}
       />
       <span
         aria-hidden
@@ -150,7 +172,7 @@ export default function CustomCursor() {
           "transition-[opacity,transform] duration-150 ease-out will-change-[opacity,transform]",
           rich ? "opacity-100 scale-100" : "opacity-0 scale-90",
         ].join(" ")}
-        style={{ transform: "translate(16px, 8px)" }}
+        style={{ transform: "translate(16px, 8px)", filter: "drop-shadow(0 4px 10px rgba(0, 0, 0, 0.18))" }}
       >
         <p
           className="font-serif-medium font-medium text-[28px] leading-none text-black whitespace-nowrap"
@@ -158,9 +180,11 @@ export default function CustomCursor() {
         >
           {rich?.title} ↗
         </p>
-        <span className="bg-white rounded-lg px-1.5 py-0.5 text-xs tracking-wide text-black whitespace-nowrap">
-          {rich?.category}
-        </span>
+        {rich?.category && (
+          <span className="bg-white rounded-lg px-1.5 py-0.5 text-xs tracking-wide text-black whitespace-nowrap">
+            {rich.category}
+          </span>
+        )}
       </div>
     </div>
   );
@@ -172,6 +196,13 @@ export function setCursorLabel(label: string | null) {
 
 export function setCursorRich(rich: RichCursor | null) {
   window.dispatchEvent(new CustomEvent<CursorDetail>("cursor:set", { detail: { rich } }));
+}
+
+/** The stylized cursor (script first letters, serif, ↗) for plain text, with an optional chip underneath. */
+export function setCursorStyled(text: string | null, category?: string, spacing: Omit<ScriptWord, "index">[] = []) {
+  if (!text) return setCursorRich(null);
+  const scriptWords = text.split(" ").map((_, index) => ({ index, ...spacing[index] }));
+  setCursorRich({ title: <ScriptAccentText text={text} scriptWords={scriptWords} />, category });
 }
 
 export function setCursorEmoji(emoji: string | null) {

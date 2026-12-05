@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { setCursorEmoji, setCursorLabel } from "@/components/CustomCursor";
+import { setCursorEmoji, setCursorLabel, setCursorStyled } from "@/components/CustomCursor";
 import InstagramEmbed from "@/components/InstagramEmbed";
 
 /* A mock phone showing KTP's Instagram profile with only the posts I designed.
@@ -76,7 +76,7 @@ function Tile({ url, scale, onOpen, focusable }: { url: string; scale: number; o
       tabIndex={focusable ? 0 : -1}
       aria-label="Open post"
       onClick={onOpen}
-      onMouseEnter={() => setCursorLabel("View post")}
+      onMouseEnter={() => setCursorStyled("View Post", "INSTAGRAM")}
       onMouseLeave={() => setCursorLabel(null)}
       className="group/tile relative aspect-[3/4] overflow-hidden bg-neutral-100"
     >
@@ -223,7 +223,7 @@ export default function KtpInstagramPhone({ posts }: { posts: string[] }) {
                 type="button"
                 aria-label="Back to profile"
                 onClick={() => setOpen(null)}
-                onMouseEnter={() => setCursorLabel("Back")}
+                onMouseEnter={() => setCursorStyled("Back", undefined, [{ spaceAfter: "-0.14em" }])}
                 onMouseLeave={() => setCursorLabel(null)}
                 className="p-2 rounded-full hover:bg-neutral-100 transition-colors"
               >

@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { setCursorLabel } from "@/components/CustomCursor";
+import { setCursorLabel, setCursorStyled } from "@/components/CustomCursor";
 
 /* Competitive analysis as a slowly turning reel. The ring rotates and each
    bubble counter-rotates at the same rate so the marks stay upright.
@@ -559,7 +559,7 @@ export default function CineCircleReel() {
                       // A frame after mounting, so the first open slides in too
                       requestAnimationFrame(() => setOpen(true));
                     }}
-                    onMouseEnter={() => setCursorLabel("See analysis ↗")}
+                    onMouseEnter={() => setCursorStyled("See Analysis")}
                     onMouseLeave={() => setCursorLabel(null)}
                     aria-label={`Open the ${name} analysis`}
                     className="absolute rounded-full bg-white flex flex-col items-center justify-center px-3 transition-transform duration-300 ease-out hover:scale-110 focus-visible:outline-2 focus-visible:outline-rose-600"

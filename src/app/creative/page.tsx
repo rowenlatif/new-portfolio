@@ -8,14 +8,26 @@ import FlipBook from "@/components/FlipBook";
 import { cineCircleBrandbook, selfServeBrandbook } from "@/components/brandbooks";
 import { useLightbox, ZoomTrigger, type LightboxImage } from "@/components/Lightbox";
 
-function IconLink({ href, label, children }: { href?: string; label: string; children: ReactNode }) {
+/* Pill link in the style of the case studies' "View GitHub →" buttons, with an icon up front.
+   Without an href it renders greyed out. */
+function PillLink({ href, icon, text, label }: { href?: string; icon: ReactNode; text: string; label: string }) {
+  const content = (
+    <>
+      {icon}
+      {text}
+    </>
+  );
+  const base = "inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-sm";
   if (!href) {
     return (
       <span
-        className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-neutral-500 text-white cursor-default"
+        role="link"
+        aria-disabled="true"
         aria-label={`${label} (coming soon)`}
+        data-cursor-plain
+        className={`${base} border-neutral-200 text-neutral-400 select-none`}
       >
-        {children}
+        {content}
       </span>
     );
   }
@@ -25,9 +37,9 @@ function IconLink({ href, label, children }: { href?: string; label: string; chi
       target="_blank"
       rel="noopener noreferrer"
       aria-label={label}
-      className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-black text-white hover:opacity-80 transition-opacity"
+      className={`${base} border-neutral-300 text-neutral-800 hover:bg-neutral-100 transition-colors`}
     >
-      {children}
+      {content}
     </a>
   );
 }
@@ -42,7 +54,7 @@ function GithubIcon() {
 
 function LinkIcon() {
   return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
       <path d="M10 13a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11.5 4.5" />
       <path d="M14 11a5 5 0 0 0-7.07 0L4.1 13.83a5 5 0 0 0 7.07 7.07L12.5 19.5" />
     </svg>
@@ -51,7 +63,7 @@ function LinkIcon() {
 
 function InstagramIcon() {
   return (
-    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
       <rect x="2" y="2" width="20" height="20" rx="5" />
       <circle cx="12" cy="12" r="4" />
       <circle cx="17.5" cy="6.5" r="0.75" fill="currentColor" stroke="none" />
@@ -75,7 +87,13 @@ const img = (src: string, alt: string, width: number, height: number): LightboxI
   height,
 });
 
-const fashionImages = [img("fashion-archive.png", "Fashion Archive app mockup", 836, 1099)];
+const fashionImages = [
+  img("fashion-archive-phone-1.png", "Fashion Archive outfit details screen", 966, 1957),
+  img("fashion-archive-phone-2.png", "Fashion Archive clothing tag screen", 966, 1957),
+  img("fashion-archive-phone-3.png", "Fashion Archive log an outfit screen", 966, 1957),
+  img("fashion-archive-phone-4.png", "Fashion Archive profile closet screen", 952, 1957),
+];
+const FASHION_TILE_HOVERS = ["hover:-rotate-2", "hover:rotate-2", "hover:rotate-2", "hover:-rotate-2"];
 
 // Reading order in the lightbox: poster, the four tiles, then the tall illustration and menu.
 const nodiImages = [
@@ -155,13 +173,39 @@ export default function CreativePage() {
             keep track of all of my outfits, like my very own fashion diary!
           </p>
           <div className="flex gap-3 mb-6">
-            <IconLink href="https://github.com/rowenlatif/fashion-archive" label="Fashion Archive GitHub repo">
-              <GithubIcon />
-            </IconLink>
+            <PillLink href="https://github.com/rowenlatif/fashion-archive" icon={<GithubIcon />} text="View GitHub" label="Fashion Archive GitHub repo" />
           </div>
-          <ZoomTrigger onOpen={() => fashion.open(0)} label={fashionImages[0].alt} className="relative w-full max-w-md h-72 sm:h-96">
-            <Image src={fashionImages[0].src} alt={fashionImages[0].alt} fill className="object-contain object-left" />
-          </ZoomTrigger>
+          <div className="flex flex-col sm:flex-row sm:flex-wrap justify-center items-center gap-10 sm:gap-24 w-full">
+            <video
+              src="/videos/creative/fashion-archive-poc.mp4"
+              aria-label="Fashion Archive proof-of-concept walkthrough"
+              autoPlay
+              loop
+              muted
+              playsInline
+              controls
+              className="h-[560px] sm:h-[720px] w-auto aspect-[1080/2156] rounded-[4.5rem] bg-black"
+            />
+            <div className="grid grid-cols-2 gap-8">
+              {fashionImages.map((image, i) => (
+                <ZoomTrigger
+                  key={image.src}
+                  onOpen={() => fashion.open(i)}
+                  label={image.alt}
+                  className={`transition-transform duration-300 ease-out ${FASHION_TILE_HOVERS[i]}`}
+                >
+                  <Image
+                    src={image.src}
+                    alt={image.alt}
+                    width={image.width}
+                    height={image.height}
+                    sizes="180px"
+                    className="h-[264px] sm:h-[344px] w-auto"
+                  />
+                </ZoomTrigger>
+              ))}
+            </div>
+          </div>
           {fashion.element}
         </section>
 
@@ -171,7 +215,7 @@ export default function CreativePage() {
             Branding a South Asian inspired coffee shop that I will be opening with my friends in Philly!
             &quot;Nodi&quot; means river in Bangla.
           </p>
-          <div className="flex flex-col sm:flex-row items-center sm:justify-between gap-6 sm:gap-8 w-full">
+          <div className="flex flex-col sm:flex-row sm:flex-wrap justify-center items-center gap-10 sm:gap-24 w-full">
             <ZoomTrigger
               onOpen={() => nodi.open(0)}
               label={nodiImages[0].alt}
@@ -219,11 +263,11 @@ export default function CreativePage() {
           </p>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-16 md:gap-10">
             <div id="cinecircle" className="scroll-mt-24">
-              <h3 className="text-lg font-normal mb-6 text-center">CineCircle</h3>
+              <h3 className="text-lg font-normal mb-3 text-center text-neutral-500">CineCircle</h3>
               <FlipBook pages={cineCircleBrandbook} alt="CineCircle brandbook" />
             </div>
             <div id="selfserve" className="scroll-mt-24">
-              <h3 className="text-lg font-normal mb-6 text-center">SelfServe</h3>
+              <h3 className="text-lg font-normal mb-3 text-center text-neutral-500">SelfServe</h3>
               <FlipBook pages={selfServeBrandbook} alt="SelfServe brandbook" />
             </div>
           </div>
@@ -237,12 +281,8 @@ export default function CreativePage() {
             a very common entry point for many prospective members. First impressions matter!
           </p>
           <div className="flex gap-3 mb-6">
-            <IconLink href="https://github.com/ktpNortheastern/ktpwebsite" label="Kappa Theta Pi website GitHub repo">
-              <GithubIcon />
-            </IconLink>
-            <IconLink label="Kappa Theta Pi website live link">
-              <LinkIcon />
-            </IconLink>
+            <PillLink href="https://github.com/ktpNortheastern/ktpwebsite" icon={<GithubIcon />} text="View GitHub" label="Kappa Theta Pi website GitHub repo" />
+            <PillLink icon={<LinkIcon />} text="Visit Site" label="Live site" />
           </div>
           <div
             className="relative w-full max-w-xl h-56 sm:h-72 mx-auto cursor-none"
@@ -324,9 +364,7 @@ export default function CreativePage() {
             everything rooted in the techy, web-inspired identity I built for the org.
           </p>
           <div className="flex gap-3 mb-6">
-            <IconLink href="https://www.instagram.com/ktpneu/" label="Kappa Theta Pi Instagram">
-              <InstagramIcon />
-            </IconLink>
+            <PillLink href="https://www.instagram.com/ktpneu/" icon={<InstagramIcon />} text="View Instagram" label="Kappa Theta Pi Instagram" />
           </div>
           <div className="flex justify-center py-6">
             <KtpInstagramPhone posts={graphicDesignPosts} />

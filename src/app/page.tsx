@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { setCursorLabel, setCursorRich, ScriptAccentText } from "@/components/CustomCursor";
+import { setCursorLabel, setCursorRich, setCursorStyled, ScriptAccentText } from "@/components/CustomCursor";
 import { triggerProjectTransition } from "@/components/ProjectTransitionOverlay";
 import HeroImageTrail from "@/components/HeroImageTrail";
 import HoverVideo from "@/components/HoverVideo";
@@ -56,7 +56,7 @@ const projects = [
     video: "/videos/ibm/ibm-logo.mp4",
     imageBg: "bg-[#f5f5f5]",
     color: "#f5f5f5",
-    cursor: "View now ↗",
+    cursor: "View Now",
     isLogo: false,
   },
   {
@@ -68,7 +68,7 @@ const projects = [
     inset: { width: 2880, height: 2048 },
     imageBg: "bg-[#B2BE9E]",
     color: "#B2BE9E",
-    cursor: "View now ↗",
+    cursor: "View Now",
     isLogo: false,
   },
   {
@@ -80,7 +80,7 @@ const projects = [
     inset: { width: 1387, height: 866, size: "w-[85%]", hover: "group-hover/img:scale-105" },
     imageBg: "bg-[#FCEEEB]",
     color: "#FCEEEB",
-    cursor: "View now ↗",
+    cursor: "View Now",
     isLogo: false,
   },
   {
@@ -93,7 +93,7 @@ const projects = [
     image: "/images/perplexity-logo.png",
     imageBg: "",
     color: "#f4f4f5",
-    cursor: "Coming soon!",
+    cursor: "Coming Soon",
     isLogo: true,
   },
 ];
@@ -231,7 +231,7 @@ export default function Home() {
                 <div key={project.label} className="flex flex-col gap-6">
                   <Link
                     href={project.href}
-                    onMouseEnter={() => setCursorLabel(project.cursor)}
+                    onMouseEnter={() => setCursorStyled(project.cursor, project.label.toUpperCase())}
                     onMouseLeave={() => setCursorLabel(null)}
                     onClick={(e) => {
                       if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;

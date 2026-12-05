@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { setCursorLabel } from "@/components/CustomCursor";
+import { setCursorLabel, setCursorStyled } from "@/components/CustomCursor";
 import ScrollProgress from "@/components/ScrollProgress";
 import IbmTableToChart from "@/components/IbmTableToChart";
 import { TeamReaction } from "@/components/IbmPlaybackStats";
@@ -86,7 +86,7 @@ export default function IbmPage() {
             <span
               role="link"
               aria-disabled="true"
-              onMouseEnter={() => setCursorLabel("Coming soon!")}
+              onMouseEnter={() => setCursorStyled("Coming Soon", "LIVE DEMO")}
               onMouseLeave={() => setCursorLabel(null)}
               className="rounded-full border border-neutral-300 px-4 py-1.5 text-sm text-neutral-400 select-none"
             >

@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { setCursorLabel } from "@/components/CustomCursor";
+import { setCursorLabel, setCursorStyled } from "@/components/CustomCursor";
 
 export type LightboxImage = { src: string; alt: string; width: number; height: number };
 
@@ -130,7 +130,7 @@ export function ZoomTrigger({
       type="button"
       onClick={onOpen}
       aria-label={`Enlarge: ${label}`}
-      onMouseEnter={() => setCursorLabel("View")}
+      onMouseEnter={() => setCursorStyled("View")}
       onMouseLeave={() => setCursorLabel(null)}
       className={`block text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-neutral-900 ${className}`}
     >

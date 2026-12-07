@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Pixel Dress Up · Rowen Latif</title>
+<style>
+  @font-face { font-family: "Daydream"; src: url("Daydream.ttf") format("truetype"); }
+  html, body { margin: 0; height: 100%; background: #8c8c8c; overflow: hidden; }
+  body { display: flex; align-items: center; justify-content: center; }
+  canvas { display: block; width: min(100vw, calc(100vh * 1000 / 650)); height: auto; aspect-ratio: 1000 / 650; }
+  #loading { position: absolute; font: 16px "Daydream", monospace; color: #222; }
+</style>
+</head>
+<body>
+<p id="loading">loading…</p>
+<canvas id="game" width="1000" height="650" aria-label="Pixel Dress Up game"></canvas>
+<script>
+/* A port of my Processing sketch (sketch3.pde) to plain canvas JavaScript.
+   Same screens, coordinates and rules; the one addition is that clicking the
+   final look starts a new round. */
+(() => {
+  const W = 1000, H = 650;
+  const canvas = document.getElementById("game");
+  const ctx = canvas.getContext("2d");
+
+  const files = {
+    bg: "ddBG.PNG", ssBG: "ssBG.png", esBG: "esBG.png", donePOPUP: "donePOPUP.png", timePOPUP: "timePOPUP.png",
+    baseDoll: "baseDoll.PNG",
+    top1: "top1.PNG", top2: "top2.PNG", top3: "top3.PNG",
+    bottom1: "bottom1.PNG", bottom2: "bottom2.PNG", bottom3: "bottom3.PNG",
+    shoe1: "shoe1.PNG", shoe2: "shoe2.PNG", shoe3: "shoe3.PNG",
+    acc1: "acc1.PNG", acc2: "acc2.PNG", acc3: "acc3.PNG",
+  };
+  const img = {};
+  const load = (key, src) => new Promise((resolve, reject) => {
+    const i = new Image();
+    i.onload = () => { img[key] = i; resolve(); };
+    i.onerror = reject;
+    i.src = src;
+  });
+
+  const themes = ["Office Siren", "Coquette", "Night Out"];
+  const TOTAL_MS = 180000;
+
+  let state, selectedTheme, startTime, showDonePopup, showTimePopup;
+  let selectedTop, selectedBottom, selectedShoe, selectedAcc;
+  let mouseX = 0, mouseY = 0;
+
+  function reset() {
+    state = "start";
+    selectedTheme = "";
+    showDonePopup = false;
+    showTimePopup = false;
+    selectedTop = -1; selectedBottom = -1; selectedShoe = -1;
+    selectedAcc = new Set();
+  }
+
+  const draw = (i, x, y, w, h) => ctx.drawImage(i, x, y, w, h);
+  const over = (x, y, w, h) => mouseX > x && mouseX < x + w && mouseY > y && mouseY < y + h;
+  const tops = () => [img.top1, img.top2, img.top3];
+  const bottoms = () => [img.bottom1, img.bottom2, img.bottom3];
+  const shoes = () => [img.shoe1, img.shoe2, img.shoe3];
+  const acc = () => [img.acc1, img.acc2, img.acc3];
+
+  /* ---------- screens ---------- */
+
+  function renderMiddle() {
+    draw(img.bg, 0, 0, W, H);
+    renderTimer();
+    renderThemeText();
+    renderDoll();
+    if (showDonePopup) {
+      grayOverlay();
+      draw(img.donePOPUP, 250, 230, 500, 250);
+    } else if (showTimePopup) {
+      grayOverlay();
+      draw(img.timePOPUP, 250, 230, 500, 250);
+    } else {
+      renderCloset();
+    }
+  }
+
+  function grayOverlay() {
+    ctx.fillStyle = "rgba(0,0,0,0.47)";
+    ctx.fillRect(0, 0, W, H);
+  }
+
+  function text(str, x, y, size) {
+    ctx.font = `${size}px "Daydream"`;
+    ctx.fillStyle = "#000";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(str, x, y);
+  }
+
+  function renderTimer() {
+    const remaining = Math.max(TOTAL_MS - (performance.now() - startTime), 0);
+    const minutes = Math.floor(remaining / 60000);
+    const seconds = Math.floor((remaining % 60000) / 1000);
+    text(`${minutes}:${String(seconds).padStart(2, "0")}`, 530, 92, 24);
+    if (remaining <= 0 && !showTimePopup) {
+      showTimePopup = true;
+      showDonePopup = false;
+    }
+  }
+
+  function renderThemeText() {
+    text(selectedTheme, 90 + 150, 65 + 30, 25);
+  }
+
+  function renderCloset() {
+    const t = tops(), b = bottoms(), s = shoes(), a = acc();
+    if (selectedTop !== 0) draw(t[0], 58, 225, 151, 132);
+    if (selectedTop !== 1) draw(t[1], 208, 210, 140, 175);
+    if (selectedTop !== 2) draw(t[2], 353, 220, 140, 135);
+
+    if (selectedBottom !== 0) draw(b[0], 60, 334, 145, 80);
+    if (selectedBottom !== 1) draw(b[1], 212, 315, 130, 235);
+    if (selectedBottom !== 2) draw(b[2], 352, 347, 145, 80);
+
+    if (selectedShoe !== 0) draw(s[0], 69, 416, 130, 150);
+    if (selectedShoe !== 1) draw(s[1], 222, 514, 110, 50);
+    if (selectedShoe !== 2) draw(s[2], 373, 491, 110, 70);
+
+    if (!selectedAcc.has(0)) draw(a[0], 520, 195, 60, 120);
+    if (!selectedAcc.has(1)) draw(a[1], 468, 320, 120, 230);
+    if (!selectedAcc.has(2)) {
+      ctx.save();
+      ctx.translate(433 + 60, 193 + 40);
+      ctx.rotate(Math.PI / 2);
+      draw(a[2], -60, -40, 140, 40);
+      ctx.restore();
+    }
+  }
+
+  function renderDoll() {
+    const t = tops(), b = bottoms(), s = shoes(), a = acc();
+    draw(img.baseDoll, 715, 90, 160, 470);
+    if (selectedAcc.has(1)) draw(a[1], 732, 290, 137, 270);
+
+    if (selectedShoe === 0) draw(s[0], 732, 420, 140, 150);
+    else if (selectedShoe === 1) draw(s[1], 733, 513, 140, 60);
+    else if (selectedShoe === 2) draw(s[2], 732, 490, 140, 80);
+
+    if (selectedBottom === 0) draw(b[0], 730, 285, 145, 80);
+    else if (selectedBottom === 1) draw(b[1], 734, 294, 135, 250);
+    else if (selectedBottom === 2) draw(b[2], 734, 283, 135, 80);
+
+    if (selectedTop === 0) draw(t[0], 727, 191, 151, 132);
+    else if (selectedTop === 1) draw(t[1], 732, 191, 140, 175);
+    else if (selectedTop === 2) draw(t[2], 732, 190, 140, 135);
+
+    if (selectedAcc.has(0)) draw(a[0], 795, 190, 60, 120);
+    if (selectedAcc.has(2)) draw(a[2], 732, 135, 140, 40);
+  }
+
+  function renderEnd() {
+    const t = tops(), b = bottoms(), s = shoes(), a = acc();
+    const cx = W / 2, cy = H / 2;
+    draw(img.esBG, 0, 0, W, H);
+    draw(img.baseDoll, cx - 80, cy - 202, 160, 470);
+    if (selectedAcc.has(1)) draw(a[1], cx - 63, cy - 11, 137, 270);
+
+    if (selectedShoe === 0) draw(s[0], cx - 62, cy + 128, 140, 150);
+    else if (selectedShoe === 1) draw(s[1], cx - 62, cy + 221, 140, 60);
+    else if (selectedShoe === 2) draw(s[2], cx - 62, cy + 198, 140, 80);
+
+    if (selectedBottom === 0) draw(b[0], cx - 65, cy - 6, 145, 80);
+    else if (selectedBottom === 1) draw(b[1], cx - 61, cy - 2, 135, 250);
+    else if (selectedBottom === 2) draw(b[2], cx - 60, cy - 10, 135, 80);
+
+    if (selectedTop === 0) draw(t[0], cx - 68, cy - 102, 151, 132);
+    else if (selectedTop === 1) draw(t[1], cx - 63, cy - 106, 140, 175);
+    else if (selectedTop === 2) draw(t[2], cx - 63, cy - 104, 140, 135);
+
+    if (selectedAcc.has(0)) draw(a[0], cx + 1, cy - 106, 60, 120);
+    if (selectedAcc.has(2)) draw(a[2], cx - 63, cy - 157, 140, 40);
+  }
+
+  function frame() {
+    ctx.clearRect(0, 0, W, H);
+    if (state === "start") draw(img.ssBG, 0, 0, W, H);
+    else if (state === "middle") renderMiddle();
+    else renderEnd();
+    requestAnimationFrame(frame);
+  }
+
+  /* ---------- input ---------- */
+
+  const toggle = (current, i) => (current === i ? -1 : i);
+  const toggleAcc = (i) => (selectedAcc.has(i) ? selectedAcc.delete(i) : selectedAcc.add(i));
+
+  function handleClothing() {
+    if (over(58, 225, 151, 132)) selectedTop = toggle(selectedTop, 0);
+    else if (over(208, 210, 140, 175)) selectedTop = toggle(selectedTop, 1);
+    else if (over(353, 220, 140, 135)) selectedTop = toggle(selectedTop, 2);
+    if (over(727, 191, 151, 132) && selectedTop !== -1) selectedTop = -1;
+
+    if (over(60, 334, 145, 80)) selectedBottom = toggle(selectedBottom, 0);
+    else if (over(212, 315, 130, 235)) selectedBottom = toggle(selectedBottom, 1);
+    else if (over(352, 347, 145, 80)) selectedBottom = toggle(selectedBottom, 2);
+    if (over(730, 285, 145, 80) && selectedBottom !== -1) selectedBottom = -1;
+
+    if (over(69, 416, 130, 150)) selectedShoe = toggle(selectedShoe, 0);
+    else if (over(222, 514, 110, 50)) selectedShoe = toggle(selectedShoe, 1);
+    else if (over(373, 491, 110, 70)) selectedShoe = toggle(selectedShoe, 2);
+    if (over(732, 420, 140, 150) && selectedShoe !== -1) selectedShoe = -1;
+
+    if (over(520, 195, 60, 120)) toggleAcc(0);
+    else if (over(468, 320, 120, 230)) toggleAcc(1);
+    else if (over(433, 193, 120, 80)) toggleAcc(2);
+    if (over(795, 190, 60, 120) && selectedAcc.has(0)) toggleAcc(0);
+    if (over(732, 290, 137, 270) && selectedAcc.has(1)) toggleAcc(1);
+    if (over(732, 135, 140, 40) && selectedAcc.has(2)) toggleAcc(2);
+  }
+
+  function onPress() {
+    if (state === "start") {
+      if (over(450, 490, 100, 57)) {
+        selectedTheme = themes[Math.floor(Math.random() * themes.length)];
+        state = "middle";
+        startTime = performance.now();
+      }
+    } else if (state === "middle") {
+      if (showDonePopup) {
+        if (over(360, 370, 90, 50)) { state = "end"; showDonePopup = false; }
+        else if (over(550, 370, 90, 50)) showDonePopup = false;
+      } else if (showTimePopup) {
+        if (over(450, 360, 100, 57)) state = "end";
+      } else if (over(916, 91, 20, 20)) {
+        showDonePopup = true;
+      } else {
+        handleClothing();
+      }
+    } else {
+      reset();
+    }
+  }
+
+  function toCanvas(e) {
+    const r = canvas.getBoundingClientRect();
+    mouseX = ((e.clientX - r.left) / r.width) * W;
+    mouseY = ((e.clientY - r.top) / r.height) * H;
+  }
+  canvas.addEventListener("pointermove", toCanvas);
+  canvas.addEventListener("pointerdown", (e) => { toCanvas(e); onPress(); });
+
+  reset();
+  Promise.all([
+    ...Object.entries(files).map(([k, src]) => load(k, src)),
+    document.fonts.load('24px "Daydream"'),
+  ]).then(() => {
+    document.getElementById("loading").remove();
+    requestAnimationFrame(frame);
+  });
+})();
+</script>
+</body>
+</html>

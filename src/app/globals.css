@@ -290,3 +290,86 @@ iframe.instagram-media {
 .modal-pop-in {
   animation: modal-pop-in 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
+
+/* --- IBM case study: project picker boxes squish, ripple and spark when chosen --- */
+@keyframes picker-press {
+  0% { transform: scale(1); }
+  30% { transform: scale(0.97) rotate(-0.4deg); }
+  65% { transform: scale(1.015) rotate(0.3deg); }
+  100% { transform: scale(1); }
+}
+
+.picker-press {
+  animation: picker-press 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes picker-ripple {
+  from { transform: translate(-50%, -50%) scale(0); opacity: 0.35; }
+  to { transform: translate(-50%, -50%) scale(1); opacity: 0; }
+}
+
+.picker-ripple {
+  animation: picker-ripple 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes picker-spark {
+  0% { transform: translate(-50%, -50%) rotate(var(--a)) translateY(0) scale(1); opacity: 1; }
+  100% { transform: translate(-50%, -50%) rotate(var(--a)) translateY(-34px) scale(0.3); opacity: 0; }
+}
+
+.picker-spark {
+  animation: picker-spark 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes picker-arrow-drop {
+  0% { transform: translateY(0); }
+  40% { transform: translateY(10px); opacity: 0; }
+  41% { transform: translateY(-10px); opacity: 0; }
+  100% { transform: translateY(0); opacity: 1; }
+}
+
+.picker-arrow-drop {
+  animation: picker-arrow-drop 0.5s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .picker-press, .picker-ripple, .picker-spark, .picker-arrow-drop { animation: none; }
+  .picker-ripple, .picker-spark { display: none; }
+}
+
+/* --- IBM agent identity: eight bands that breathe, ripple, drift and regroup --- */
+@keyframes band-breathe {
+  0%, 100% { transform: scaleX(1); }
+  50% { transform: scaleX(0.93); }
+}
+
+@keyframes band-wave {
+  0%, 100% { transform: translateX(0) scaleX(1); }
+  30% { transform: translateX(calc(var(--drift) * 1.4)) scaleX(1.06); }
+  60% { transform: translateX(calc(var(--drift) * -0.8)) scaleX(0.97); }
+}
+
+@keyframes band-drift {
+  from { transform: translateX(calc(var(--drift) * -1)) scaleX(0.96); }
+  to { transform: translateX(var(--drift)) scaleX(1.03); }
+}
+
+@keyframes band-float {
+  from { transform: translateY(calc(var(--drift) * -0.9)) scaleX(0.94); }
+  to { transform: translateY(calc(var(--drift) * 0.9)) scaleX(1.04); }
+}
+
+@keyframes band-complete {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.12); }
+  60% { transform: scale(0.97); }
+  100% { transform: scale(1); }
+}
+
+.band-complete {
+  animation: band-complete 0.9s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .band-anim, .band-complete { animation: none !important; }
+}

@@ -19,6 +19,13 @@ import KtpInstagramPhone from "@/components/KtpInstagramPhone";
 import FlipBook from "@/components/FlipBook";
 import { cineCircleBrandbook, selfServeBrandbook } from "@/components/brandbooks";
 import { useLightbox, ZoomTrigger, type LightboxImage } from "@/components/Lightbox";
+import savedLayout from "./gallery-layout.json";
+
+const SAVED_ORDER: string[] = savedLayout.order;
+const SAVED_HIDDEN: string[] = savedLayout.hidden;
+
+// Arranging the gallery (drag, multi-select, hide) only exists under `npm run dev`; the live site just reads gallery-layout.json.
+const CAN_ARRANGE = process.env.NODE_ENV === "development";
 
 /* ---------- tags ---------- */
 
@@ -981,18 +988,26 @@ function useColumnCount() {
 
 type PlacedTile = { tile: Tile; project: Project; key: string };
 
-/* Spread each project's tiles evenly from top to bottom, so big projects (the brandbooks)
-   don't pile up at the end and work stays mixed. */
-function orderTiles(list: Project[]): PlacedTile[] {
+/* Tiles follow the saved order (gallery-layout.json, set in arrange mode). Any tile not in it yet
+   goes after, spread evenly so big projects (the brandbooks) don't pile up and work stays mixed. */
+function orderTiles(list: Project[], order: string[]): PlacedTile[] {
+  const rank = new Map(order.map((key, i) => [key, i]));
   const placed = list.flatMap((project, p) =>
-    project.tiles.map((tile, k) => ({
-      tile,
-      project,
-      key: `${project.id}-${k}`,
-      at: (k + 0.5) / project.tiles.length + p * 0.001,
-    })),
+    project.tiles.map((tile, k) => {
+      const key = `${project.id}-${k}`;
+      return { tile, project, key, at: rank.get(key) ?? order.length + (k + 0.5) / project.tiles.length + p * 0.001 };
+    }),
   );
   return placed.sort((a, b) => a.at - b.at);
+}
+
+/* Moves tiles, keeping their order among themselves, next to another in the full order (so it works while a filter is on). */
+function moveTiles(order: string[], moving: string[], to: string, after: boolean) {
+  const all = orderTiles(projects, order).map((t) => t.key);
+  const set = new Set(moving);
+  const keys = all.filter((k) => !set.has(k));
+  keys.splice(keys.indexOf(to) + (after ? 1 : 0), 0, ...all.filter((k) => set.has(k)));
+  return keys;
 }
 
 function tileAspect(tile: Tile) {
@@ -1146,7 +1161,26 @@ function GalleryTile({ placed, onOpen }: { placed: PlacedTile; onOpen: () => voi
 /* Masonry on a CSS grid: rows are 4px tall and each tile spans as many as its height needs,
    so tiles pack tightly while some (the merch) can stretch across two columns. */
 const ROW_UNIT = 4;
-function Gallery({ list, onOpen }: { list: Project[]; onOpen: (id: string) => void }) {
+type ArrangeProps = {
+  order: string[];
+  hidden: Set<string>;
+  selected: Set<string>;
+  arranging: boolean;
+  onMove: (moving: string[], to: string, after: boolean) => void;
+  onSelect: (key: string) => void;
+};
+function Gallery({
+  list,
+  onOpen,
+  order,
+  hidden,
+  selected,
+  arranging,
+  onMove,
+  onSelect,
+}: { list: Project[]; onOpen: (id: string) => void } & ArrangeProps) {
+  const [moving, setMoving] = useState<string[] | null>(null);
+  const [dropAt, setDropAt] = useState<{ key: string; after: boolean } | null>(null);
   const columns = useColumnCount();
   const grid = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(960);
@@ -1163,7 +1197,11 @@ function Gallery({ list, onOpen }: { list: Project[]; onOpen: (id: string) => vo
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
-  const tiles = useMemo(() => orderTiles(list), [list]);
+  // While arranging, hidden tiles stay in place (faded) so they can be brought back
+  const tiles = useMemo(
+    () => orderTiles(list, order).filter((t) => arranging || !hidden.has(t.key)),
+    [list, order, hidden, arranging],
+  );
   const colWidth = (width - gap * (columns - 1)) / columns;
 
   return (
@@ -1178,8 +1216,55 @@ function Gallery({ list, onOpen }: { list: Project[]; onOpen: (id: string) => vo
         const extra = tileExtraHeight(placed.tile);
         const rows = Math.ceil(((tileWidth - extra) * tileAspect(placed.tile) + extra + gap) / ROW_UNIT);
         return (
-          <div key={placed.key} style={{ gridColumn: `span ${span}`, gridRow: `span ${rows}`, paddingBottom: gap }}>
+          <div key={placed.key} className="relative" style={{ gridColumn: `span ${span}`, gridRow: `span ${rows}`, paddingBottom: gap }}>
             <GalleryTile placed={placed} onOpen={() => onOpen(placed.project.id)} />
+            {arranging && (
+              // Covers the tile so it can't be clicked or played. Click selects; dragging a selected tile
+              // carries the whole selection. The drop side shows as a bar left or right.
+              <div
+                draggable
+                data-cursor-plain
+                onClick={() => onSelect(placed.key)}
+                onDragStart={(e) => {
+                  e.dataTransfer.effectAllowed = "move";
+                  setMoving(selected.has(placed.key) ? [...selected] : [placed.key]);
+                }}
+                onDragEnd={() => {
+                  setMoving(null);
+                  setDropAt(null);
+                }}
+                onDragOver={(e) => {
+                  if (!moving || moving.includes(placed.key)) return;
+                  e.preventDefault();
+                  const box = e.currentTarget.getBoundingClientRect();
+                  const after = e.clientX > box.left + box.width / 2;
+                  if (dropAt?.key !== placed.key || dropAt.after !== after) setDropAt({ key: placed.key, after });
+                }}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  if (moving && dropAt) onMove(moving, dropAt.key, dropAt.after);
+                  setMoving(null);
+                  setDropAt(null);
+                }}
+                className={`absolute inset-x-0 top-0 z-10 cursor-grab rounded-xl active:cursor-grabbing ${
+                  selected.has(placed.key)
+                    ? "border-4 border-blue-500 bg-blue-500/15"
+                    : "border-2 border-dashed border-neutral-400/70 hover:bg-white/20"
+                } ${hidden.has(placed.key) ? "bg-white/75" : ""} ${moving?.includes(placed.key) ? "opacity-50" : ""}`}
+                style={{ bottom: gap }}
+              >
+                <span className="absolute top-2 left-2 rounded-full bg-neutral-900/80 px-2 py-0.5 text-[11px] text-white">
+                  {hidden.has(placed.key) ? "Hidden · " : ""}
+                  {placed.project.title}
+                </span>
+                {selected.has(placed.key) && (
+                  <span className="absolute top-2 right-2 flex h-6 w-6 items-center justify-center rounded-full bg-blue-500 text-sm text-white">✓</span>
+                )}
+                {dropAt?.key === placed.key && (
+                  <span className={`absolute inset-y-0 w-1.5 rounded-full bg-blue-500 ${dropAt.after ? "-right-4" : "-left-4"}`} />
+                )}
+              </div>
+            )}
           </div>
         );
       })}
@@ -1338,6 +1423,62 @@ export default function CreativePage() {
   const openProject = projects.find((p) => p.id === openId) ?? null;
   const closeModal = useCallback(() => setOpenId(null), []);
 
+  const [order, setOrder] = useState(SAVED_ORDER);
+  const [hidden, setHidden] = useState(() => new Set(SAVED_HIDDEN));
+  const [selected, setSelected] = useState<Set<string>>(() => new Set());
+  const [arranging, setArranging] = useState(false);
+  const [saveState, setSaveState] = useState<"idle" | "saving" | "saved" | "error">("idle");
+  const moveTilesTo = useCallback((moving: string[], to: string, after: boolean) => {
+    setOrder((o) => moveTiles(o, moving, to, after));
+    setSaveState("idle");
+  }, []);
+  const toggleSelected = useCallback((key: string) => {
+    setSelected((s) => {
+      const next = new Set(s);
+      if (!next.delete(key)) next.add(key);
+      return next;
+    });
+  }, []);
+  const anySelectedHidden = [...selected].some((k) => hidden.has(k));
+  const setSelectedHidden = useCallback(
+    (hide: boolean) => {
+      setHidden((h) => {
+        const next = new Set(h);
+        selected.forEach((k) => (hide ? next.add(k) : next.delete(k)));
+        return next;
+      });
+      setSelected(new Set());
+      setSaveState("idle");
+    },
+    [selected],
+  );
+  const stopArranging = () => {
+    setArranging(false);
+    setSelected(new Set());
+  };
+  const saveLayout = async () => {
+    setSaveState("saving");
+    const res = await fetch("/api/gallery-layout", {
+      method: "POST",
+      body: JSON.stringify({ order, hidden: [...hidden] }),
+    }).catch(() => null);
+    setSaveState(res?.ok ? "saved" : "error");
+    if (res?.ok) stopArranging();
+  };
+
+  // Delete/Backspace hides the selection, Esc clears it
+  useEffect(() => {
+    if (!arranging) return;
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.key === "Delete" || e.key === "Backspace") && selected.size > 0) {
+        e.preventDefault();
+        setSelectedHidden(true);
+      } else if (e.key === "Escape") setSelected(new Set());
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [arranging, selected, setSelectedHidden]);
+
   return (
     <main className="relative isolate flex-1 px-6 sm:px-10 lg:px-[240px] py-10">
       <div
@@ -1369,10 +1510,16 @@ export default function CreativePage() {
       </div>
 
       {view === "gallery" ? (
-        <Gallery key={tag ?? "all"} list={list} onOpen={setOpenId} />
+        <Gallery key={tag ?? "all"} list={list} onOpen={setOpenId} order={order}
+          hidden={hidden}
+          selected={selected}
+          arranging={arranging}
+          onMove={moveTilesTo}
+          onSelect={toggleSelected}
+        />
       ) : (
         <div key={tag ?? "all"}>
-          {list.map((project) => {
+          {list.filter((p) => p.tiles.some((_, k) => !hidden.has(`${p.id}-${k}`))).map((project) => {
             const { Media } = project;
             return (
               <section key={project.id} id={project.id} className="gallery-tile-in mb-28 last:mb-0 scroll-mt-24">
@@ -1387,6 +1534,61 @@ export default function CreativePage() {
       )}
 
       {openProject && <ProjectModal project={openProject} onClose={closeModal} />}
+
+      {CAN_ARRANGE && view === "gallery" && (
+        <div data-cursor-plain className="fixed bottom-6 left-1/2 z-[70] -translate-x-1/2 flex items-center gap-2 rounded-full bg-neutral-900 p-1.5 text-sm text-white shadow-xl">
+          <span className="px-3 text-neutral-400">dev only</span>
+          {arranging ? (
+            <>
+              <button type="button" onClick={saveLayout} className="rounded-full bg-white px-4 py-1.5 text-neutral-900">
+                {saveState === "saving" ? "Saving…" : "Save"}
+              </button>
+              {selected.size > 0 ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedHidden(!anySelectedHidden)}
+                    className="rounded-full bg-red-500 px-3 py-1.5 hover:bg-red-600"
+                  >
+                    {anySelectedHidden ? "Unhide" : "Hide"} {selected.size}
+                  </button>
+                  <button type="button" onClick={() => setSelected(new Set())} className="rounded-full px-3 py-1.5 hover:bg-white/10">
+                    Deselect
+                  </button>
+                </>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOrder([]);
+                    setSaveState("idle");
+                  }}
+                  className="rounded-full px-3 py-1.5 hover:bg-white/10"
+                >
+                  Reset order
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => {
+                  setOrder(SAVED_ORDER);
+                  setHidden(new Set(SAVED_HIDDEN));
+                  stopArranging();
+                }}
+                className="rounded-full px-3 py-1.5 hover:bg-white/10"
+              >
+                Cancel
+              </button>
+            </>
+          ) : (
+            <button type="button" onClick={() => setArranging(true)} className="rounded-full bg-white px-4 py-1.5 text-neutral-900">
+              Arrange tiles
+            </button>
+          )}
+          {saveState === "saved" && !arranging && <span className="pr-3 text-green-400">Saved</span>}
+          {saveState === "error" && <span className="pr-3 text-red-400">Save failed</span>}
+        </div>
+      )}
     </main>
   );
 }

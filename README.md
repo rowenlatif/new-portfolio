@@ -15,7 +15,6 @@ The site presents selected product design and engineering work through interacti
 | IBM: data visualization and agentic AI | `/ibm` |
 | CineCircle | `/cinecircle` |
 | SelfServe | `/selfserve` |
-| Kappa Theta Pi | `/kappa-theta-pi` |
 | Creative gallery | `/creative` |
 | About | `/about` |
 

@@ -1,36 +1,70 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Rowen Latif — Portfolio
 
-## Getting Started
+Personal portfolio of Rowen Latif, creative technologist and product designer.
 
-First, run the development server:
+**Live site:** [rowenlatif.com](https://rowenlatif.com)
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## Overview
+
+The site presents selected product design and engineering work through interactive case studies, alongside a gallery of creative projects. Each case study is built as its own page with custom components, such as animated data visualizations, scroll-driven reels, flip books and embedded prototypes, so the work can be shown rather than only described.
+
+### Case studies
+
+| Project | Route |
+| --- | --- |
+| IBM: data visualization and agentic AI | `/ibm` |
+| Tencent | `/tencent` |
+| Perplexity | `/perplexity` |
+| CineCircle | `/cinecircle` |
+| SeeFood | `/seefood` |
+| SelfServe | `/selfserve` |
+| Kappa Theta Pi | `/kappa-theta-pi` |
+| Creative gallery | `/creative` |
+| About | `/about` |
+
+## Tech stack
+
+- [Next.js 16](https://nextjs.org) (App Router)
+- [React 19](https://react.dev)
+- [TypeScript](https://www.typescriptlang.org)
+- [Tailwind CSS 4](https://tailwindcss.com)
+- Hosted on [Vercel](https://vercel.com)
+
+## Project structure
+
+```
+src/
+├── app/           # Routes: one folder per case study, plus about and creative
+│   └── api/       # Development-only endpoint for arranging the creative gallery
+├── components/    # Interactive, reusable components used across case studies
+└── fonts/         # Self-hosted typefaces
+public/
+├── images/        # Project imagery
+└── videos/        # Project videos and screen recordings
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Running locally
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Requires Node.js 20 or later.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm install
+npm run dev
+```
 
-## Learn More
+Then open [http://localhost:3000](http://localhost:3000).
 
-To learn more about Next.js, take a look at the following resources:
+| Command | Description |
+| --- | --- |
+| `npm run dev` | Start the development server |
+| `npm run build` | Create a production build |
+| `npm run start` | Serve the production build |
+| `npm run lint` | Run ESLint |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Deployment
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Every push to `main` deploys automatically to [rowenlatif.com](https://rowenlatif.com) through Vercel.
 
-## Deploy on Vercel
+## License
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+© Rowen Latif. All rights reserved. The code is shared for viewing; the design, writing, images and videos may not be reused without permission.

@@ -46,6 +46,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
+      // Lets Next.js pause the smooth scrolling during page changes, so they start at the top instantly.
+      data-scroll-behavior="smooth"
       className={`${satoshi.variable} ${garamond.variable} ${snell.variable} ${ebGaramond.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-white text-neutral-900 font-sans">

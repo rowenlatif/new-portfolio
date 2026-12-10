@@ -3,10 +3,10 @@
 import type { CSSProperties } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { HoverLabel, navLinks, useNavClick } from "@/components/Nav";
+import { HoverLabel, isChromeless, navLinks, useNavClick } from "@/components/Nav";
 import { contactLinks } from "@/components/contactLinks";
 
-const LIGHT_FOOTER_ROUTES = ["/about", "/creative"];
+const LIGHT_FOOTER_ROUTES = ["/about", "/creative", "/blog"];
 
 // Big script "Rowen Latif" in the bottom right. Hidden for now; flip to bring it back.
 const SHOW_SCRIPT_NAME = false;
@@ -14,7 +14,9 @@ const SHOW_SCRIPT_NAME = false;
 export default function Footer() {
   const pathname = usePathname();
   const navClick = useNavClick();
-  const isLight = LIGHT_FOOTER_ROUTES.includes(pathname);
+  const isLight = LIGHT_FOOTER_ROUTES.some((r) => pathname === r || pathname.startsWith(`${r}/`));
+
+  if (isChromeless(pathname)) return null;
 
   return (
     <footer className={`relative w-full mt-auto isolate ${isLight ? "bg-white" : "bg-olive"}`}>
@@ -84,7 +86,7 @@ export default function Footer() {
         <ul className="space-y-1 text-lg">
           {navLinks.map((link) => (
             <li key={link.href}>
-              <Link href={link.href} onClick={navClick(link.href)} aria-label={link.label} className="group inline-block">
+              <Link href={link.href} onClick={navClick(link.href)} scroll={false} aria-label={link.label} className="group inline-block">
                 <HoverLabel text={link.label} scriptClassName={isLight ? "text-olive" : "text-white"} />
               </Link>
             </li>

@@ -9,6 +9,7 @@ export const navLinks = [
   { href: "/#projects", label: "projects" },
   { href: "/about", label: "about" },
   { href: "/creative", label: "creative" },
+  { href: "/blog", label: "blog" },
 ];
 
 export function scrollToTop() {
@@ -43,27 +44,24 @@ export function useNavClick() {
 const DISSOLVE =
   "col-start-1 row-start-1 transition-[opacity,filter,scale] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none";
 
-// `active` holds the script version in place: the nav uses it to mark the page you're on.
 export function HoverLabel({
   text,
   scriptClassName = "text-olive",
-  active = false,
 }: {
   text: string;
   scriptClassName?: string;
-  active?: boolean;
 }) {
   return (
     <span className="inline-grid place-items-center">
       <span
         aria-hidden
-        className={`${DISSOLVE} ${active ? "opacity-0 blur-[3px] scale-95" : "group-hover:opacity-0 group-hover:blur-[3px] group-hover:scale-95"}`}
+        className={`${DISSOLVE} group-hover:opacity-0 group-hover:blur-[3px] group-hover:scale-95`}
       >
         {text}
       </span>
       <span
         aria-hidden
-        className={`${DISSOLVE} font-script font-normal text-[1.3em] leading-none ${scriptClassName} ${active ? "opacity-100 blur-none scale-100" : "opacity-0 blur-[3px] scale-105 group-hover:opacity-100 group-hover:blur-none group-hover:scale-100"}`}
+        className={`${DISSOLVE} font-script font-normal text-[1.3em] leading-none ${scriptClassName} opacity-0 blur-[3px] scale-105 group-hover:opacity-100 group-hover:blur-none group-hover:scale-100`}
       >
         {text}
       </span>
@@ -71,7 +69,11 @@ export function HoverLabel({
   );
 }
 
-const LINK_DELAYS = ["0.5s", "0.56s", "0.62s", "0.68s"];
+const LINK_DELAYS = ["0.5s", "0.56s", "0.62s", "0.68s", "0.74s"];
+
+// Pages with no site nav or footer at all (the local blog editor is its own little app).
+const CHROMELESS = ["/blog/write"];
+export const isChromeless = (pathname: string) => CHROMELESS.includes(pathname);
 
 // Pages where the nav stays visible instead of hiding on scroll down.
 const ALWAYS_SHOWN = ["/about"];
@@ -79,12 +81,12 @@ const ALWAYS_SHOWN = ["/about"];
 function isActive(href: string, pathname: string, onProjects: boolean) {
   if (href === "/") return pathname === "/" && !onProjects;
   if (href.includes("#")) return pathname === "/" && onProjects;
-  return pathname === href;
+  return pathname === href || pathname.startsWith(`${href}/`);
 }
 
 // A plain full-width bar with a hairline underneath. It tucks away while you scroll down,
 // comes back as soon as you scroll up, and steps aside over the footer (which has its own
-// navigation). The page you're on stays in the olive script its hover uses.
+// navigation). Every link looks the same; only hovering turns it script.
 export default function Nav() {
   const [hidden, setHidden] = useState(false);
   const [mounted, setMounted] = useState(false);
@@ -119,6 +121,8 @@ export default function Nav() {
     return () => clearTimeout(t);
   }, []);
 
+  if (isChromeless(pathname)) return null;
+
   return (
     <header
       className={[
@@ -136,12 +140,13 @@ export default function Nav() {
               key={link.href}
               href={link.href}
               onClick={navClick(link.href)}
+              scroll={false}
               aria-label={link.label}
               aria-current={active ? "page" : undefined}
               className="group intro-fade-up"
               style={{ animationDelay: LINK_DELAYS[i] }}
             >
-              <HoverLabel text={link.label} active={active} />
+              <HoverLabel text={link.label} />
             </Link>
           );
         })}

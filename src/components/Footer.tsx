@@ -4,6 +4,7 @@ import type { CSSProperties } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { HoverLabel, navLinks, useNavClick } from "@/components/Nav";
+import { contactLinks } from "@/components/contactLinks";
 
 const LIGHT_FOOTER_ROUTES = ["/about", "/creative"];
 
@@ -75,7 +76,8 @@ export default function Footer() {
       </div>
       </div>
       {/* Top-aligned with "Let's keep in touch"; on light pages that line sits below the ornament (3rem tall from sm up). */}
-      <nav aria-label="Footer" className={`md:mr-6 md:self-start ${isLight ? "md:mt-12" : ""}`}>
+      <div className={`flex gap-14 sm:gap-20 md:mr-6 md:self-start ${isLight ? "md:mt-12" : ""}`}>
+      <nav aria-label="Footer">
         <p className={["text-xs tracking-wide mb-3", isLight ? "text-neutral-400" : "text-white/60"].join(" ")}>
           NAVIGATION
         </p>
@@ -89,6 +91,33 @@ export default function Footer() {
           ))}
         </ul>
       </nav>
+      <div>
+        <p className={["text-xs tracking-wide mb-3", isLight ? "text-neutral-400" : "text-white/60"].join(" ")}>
+          CONTACT
+        </p>
+        <ul className="space-y-1 text-lg">
+          {contactLinks.map((link) => {
+            const external = link.href.startsWith("http");
+            return (
+              <li key={link.label}>
+                <a
+                  href={link.href}
+                  target={external ? "_blank" : undefined}
+                  rel={external ? "noopener noreferrer" : undefined}
+                  aria-label={link.label}
+                  className="group inline-flex items-center"
+                >
+                  <HoverLabel text={link.label.toLowerCase()} scriptClassName={isLight ? "text-olive" : "text-white"} />
+                  <span aria-hidden className="ml-1 text-sm opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+                    ↗
+                  </span>
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+      </div>
       {SHOW_SCRIPT_NAME && (
       <p
         aria-hidden

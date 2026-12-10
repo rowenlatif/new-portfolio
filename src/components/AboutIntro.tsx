@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
+import { contactLinks } from "@/components/contactLinks";
 
 const experience = [
   { logo: "/images/about/logo-ibm.png", name: "IBM", role: "Product Designer", year: "2026" },
@@ -90,7 +91,7 @@ export default function AboutIntro() {
     >
       <div
         ref={pinRef}
-        className="md:sticky md:top-[8.5rem] flex flex-col md:flex-row md:items-start gap-10"
+        className="md:sticky md:top-[8.5rem] flex flex-col md:flex-row md:items-stretch gap-10"
       >
         <div className="md:w-[340px] shrink-0">
           <h1 className="intro-slide-up font-serif text-3xl leading-none mb-2" style={{ animationDelay: "0.1s" }}>
@@ -124,9 +125,9 @@ export default function AboutIntro() {
 
           <div id="experience" className="intro-slide-up mt-10 scroll-mt-24" style={{ animationDelay: "0.65s" }}>
             <h2 className="font-serif text-xl mb-4">Experience</h2>
-            <div className="space-y-4">
+            <ul className="space-y-3">
               {experience.map((item) => (
-                <div key={item.name} className="flex items-center gap-3">
+                <li key={item.name} className="flex items-center gap-3">
                   <div className="relative w-10 h-10 rounded-full overflow-hidden shrink-0">
                     <Image src={item.logo} alt={item.name} fill className="object-cover" />
                   </div>
@@ -137,18 +138,56 @@ export default function AboutIntro() {
                       <span className="text-neutral-500">{item.year}</span>
                     </div>
                   </div>
-                </div>
+                </li>
               ))}
-            </div>
+            </ul>
+          </div>
+
+          <div id="contact" className="intro-slide-up mt-7 scroll-mt-24" style={{ animationDelay: "0.75s" }}>
+            <h2 className="font-serif text-xl mb-2">Contact</h2>
+            <ul>
+              {contactLinks.map((link) => {
+                const external = link.href.startsWith("http");
+                return (
+                  <li key={link.label}>
+                    <a
+                      href={link.href}
+                      target={external ? "_blank" : undefined}
+                      rel={external ? "noopener noreferrer" : undefined}
+                      className="group flex items-center gap-3 py-1.5 transition-colors duration-200 hover:text-olive"
+                    >
+                      {/* Same pop-up preview as the Generate / Kappa Theta Pi links, anchored to the label */}
+                      <span className="relative text-xs tracking-wide uppercase">
+                        {link.label}
+                        <span
+                          aria-hidden
+                          className={`site-preview pointer-events-none absolute left-1/2 bottom-full mb-2 ${link.previewWidth} rounded-xl overflow-hidden bg-neutral-200 shadow-xl ring-1 ring-black/10`}
+                          style={{ aspectRatio: link.ratio }}
+                        >
+                          <Image src={link.thumb} alt="" fill sizes="256px" className="object-cover" />
+                        </span>
+                      </span>
+                      <span className="ml-auto text-sm text-right truncate">{link.value}</span>
+                      <span
+                        aria-hidden
+                        className="w-6 shrink-0 text-center text-neutral-400 transition-[color,translate] duration-200 group-hover:text-olive group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                      >
+                        ↗
+                      </span>
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
           </div>
         </div>
 
         <div ref={viewportRef} className="relative flex-1 min-w-0 overflow-x-auto md:overflow-hidden py-8 -my-8">
-          <div ref={trackRef} className="flex items-center gap-[2%] will-change-transform">
+          <div ref={trackRef} className="flex items-center gap-[2%] md:gap-4 md:h-full will-change-transform">
             {introPhotos.map((photo, i) => (
               <div
                 key={i}
-                className="intro-slide-up relative shrink-0 w-[60%] md:w-[40%] aspect-[3/4] max-h-[75vh] overflow-hidden bg-neutral-200"
+                className="intro-slide-up relative shrink-0 w-[60%] md:w-auto md:h-full aspect-[3/4] overflow-hidden bg-neutral-200"
                 style={{ animationDelay: `${0.2 + Math.min(i, 2) * 0.1}s` }}
               >
                 {photo.src && (

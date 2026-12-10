@@ -7,7 +7,10 @@ import { setCursorLabel, setCursorRich, setCursorStyled, ScriptAccentText } from
 import { triggerProjectTransition } from "@/components/ProjectTransitionOverlay";
 import HeroImageTrail from "@/components/HeroImageTrail";
 import HoverVideo from "@/components/HoverVideo";
-import { CASE_STUDIES_ID } from "@/components/Nav";
+import PeelTape from "@/components/PeelTape";
+import CoffeeCup from "@/components/CoffeeCup";
+import SwatchCard from "@/components/SwatchCard";
+import { PROJECTS_ID } from "@/components/Nav";
 
 const clusters = [
   {
@@ -121,11 +124,11 @@ export default function Home() {
     return () => observer.disconnect();
   }, []);
 
-  // Arriving from the "case studies" nav link on another page: glide down once the intro has played.
+  // Arriving from the "projects" nav link on another page: glide down once the intro has played.
   useEffect(() => {
-    if (window.location.hash !== `#${CASE_STUDIES_ID}`) return;
+    if (window.location.hash !== `#${PROJECTS_ID}`) return;
     const t = setTimeout(() => {
-      document.getElementById(CASE_STUDIES_ID)?.scrollIntoView({ behavior: "smooth", block: "start" });
+      document.getElementById(PROJECTS_ID)?.scrollIntoView({ behavior: "smooth", block: "start" });
     }, 500);
     return () => clearTimeout(t);
   }, []);
@@ -139,7 +142,7 @@ export default function Home() {
   return (
     <main className="flex-1 flex flex-col">
       <section
-        className="sticky top-0 -mt-20 flex flex-col items-center text-center px-10 pt-28 pb-40 bg-white overflow-hidden isolate"
+        className="sticky top-0 -mt-20 flex flex-col items-center text-center px-10 pt-40 sm:pt-44 pb-40 bg-white overflow-hidden isolate"
         style={{
           backgroundImage: "radial-gradient(rgba(0, 0, 0, 0.14) 1px, transparent 1px)",
           backgroundSize: "18px 18px",
@@ -147,16 +150,34 @@ export default function Home() {
       >
         <HeroImageTrail />
         <div data-trail-exclude className="intro-slide-up relative z-10 flex flex-col items-center">
-          <h1 className="font-serif text-3xl sm:text-4xl leading-[1.15] mb-0.5">
-            <span className="intro-reveal-x inline-block" style={{ animationDelay: "0.05s" }}>
-              Hello, I&apos;m <span className="text-neutral-900 text-xl sm:text-2xl align-middle">. ݁₊ ୨୧˚.</span>{" "}
-              <span className="font-script font-normal text-4xl sm:text-5xl align-middle">Rowen</span>
+          <h1 className="font-serif text-4xl sm:text-5xl leading-[1.2] mb-2">
+            <span className="intro-reveal-x inline-block" style={{ animationDelay: "0.05s", animationFillMode: "backwards" }}>
+              Hello, I&apos;m <span className="text-neutral-900 text-2xl sm:text-3xl align-middle">. ݁₊ ୨୧˚.</span>{" "}
+              {/* Hovering the name brings the coffee out beside it */}
+              <span className="coffee-trigger relative inline-block align-middle">
+                <span className="font-script font-normal text-5xl sm:text-6xl">Rowen</span>
+                <span className="coffee-reveal absolute left-full top-1/2 ml-1 text-4xl sm:text-5xl">
+                  <CoffeeCup />
+                </span>
+              </span>
             </span>
           </h1>
-          <p className="font-serif text-3xl sm:text-4xl leading-[1.3] text-neutral-800 mb-6 max-w-md">
-            <span className="intro-reveal-x inline-block" style={{ animationDelay: "0.18s" }}>
-              I design products from concept to code{" "}
-              <span className="text-neutral-900 text-xl sm:text-2xl">₊.</span>
+          <p className="font-serif text-4xl sm:text-5xl leading-[1.35] text-neutral-800 mb-6 max-w-5xl">
+            {/* Fills backwards only, so the clip lifts once the line is revealed and the tape's shadow isn't cut off */}
+            <span className="intro-reveal-x inline-block" style={{ animationDelay: "0.18s", animationFillMode: "backwards" }}>
+              I&apos;m a <PeelTape label="open to relocation">Boston-based</PeelTape> product designer and
+            </span>
+            <br />
+            <span className="intro-reveal-x inline-block mt-1" style={{ animationDelay: "0.3s", animationFillMode: "backwards" }}>
+              I design products from{" "}
+              {/* Hovering the phrase pops the fabric swatch up above it, where it turns to its hex code */}
+              <span className="group swatch-trigger relative inline-block cursor-default">
+                concept to code
+                <span className="site-preview pointer-events-none absolute left-1/2 bottom-full mb-1 text-6xl">
+                  <SwatchCard />
+                </span>
+              </span>{" "}
+              <span className="text-neutral-900 text-2xl sm:text-3xl">₊.</span>
             </span>
           </p>
         </div>
@@ -185,11 +206,11 @@ export default function Home() {
       </section>
 
       <section
-        id={CASE_STUDIES_ID}
+        id={PROJECTS_ID}
         className="intro-slide-up relative z-10 isolate overflow-hidden bg-white border-t border-white/70 rounded-t-[2rem] rounded-b-[2rem] shadow-[0_-20px_40px_-20px_rgba(0,0,0,0.2),0_20px_40px_-20px_rgba(0,0,0,0.2)] px-10 pt-14 pb-24 scroll-mt-24"
         style={{ animationDelay: "0.75s" }}
       >
-        <h2 className="font-serif text-3xl sm:text-4xl mb-6">Case Studies</h2>
+        <h2 className="font-serif text-3xl sm:text-4xl mb-6">Featured Projects</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-16 sm:gap-y-20">
             {projects.filter((project) => !project.hidden).map((project) => {
               // Inset cards show the screenshot centered on the card's background instead of filling it.

@@ -1489,8 +1489,8 @@ export default function CreativePage() {
 
       <header className="intro-slide-up text-center max-w-5xl mx-auto mt-6 mb-16 sm:mb-20">
         <h1 className="leading-[1.1] lg:whitespace-nowrap">
-          <span className="font-serif text-5xl sm:text-7xl">A Look</span>{" "}
-          <span className="font-serif text-2xl sm:text-3xl text-neutral-500 mx-2 sm:mx-3">into my (creative)</span>{" "}
+          <span className="font-serif text-5xl sm:text-7xl">A Look into my</span>{" "}
+          <span className="font-serif text-2xl sm:text-3xl text-neutral-500 mx-2 sm:mx-3">(creative)</span>{" "}
           <span className="font-serif text-5xl sm:text-7xl">Work</span>
         </h1>
         <p className="mt-6 text-base text-neutral-500 max-w-xl mx-auto text-pretty">

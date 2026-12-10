@@ -13,10 +13,7 @@ The site presents selected product design and engineering work through interacti
 | Project | Route |
 | --- | --- |
 | IBM: data visualization and agentic AI | `/ibm` |
-| Tencent | `/tencent` |
-| Perplexity | `/perplexity` |
 | CineCircle | `/cinecircle` |
-| SeeFood | `/seefood` |
 | SelfServe | `/selfserve` |
 | Kappa Theta Pi | `/kappa-theta-pi` |
 | Creative gallery | `/creative` |

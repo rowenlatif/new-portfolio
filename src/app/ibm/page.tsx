@@ -10,6 +10,8 @@ import { TeamReaction } from "@/components/IbmPlaybackStats";
 import IbmBookshelf from "@/components/IbmBookshelf";
 import BlueSweepText from "@/components/BlueSweepText";
 import IbmProjectPicker from "@/components/IbmProjectPicker";
+import IbmChartProcess from "@/components/IbmChartProcess";
+import IbmAgentProcess from "@/components/IbmAgentProcess";
 import IbmAgentIdentity, { IbmAgentSizes } from "@/components/IbmAgentIdentity";
 
 // IBM's brand blue; the next-project hover uses it too (text-[#0f62fe]).
@@ -17,6 +19,9 @@ const IBM_BLUE = "#0f62fe";
 
 // Flip to true to bring back the interactive agent motion study.
 const SHOW_AGENT_DESIGN = false;
+
+// Flip to true to bring back the "On my desk" reading section.
+const SHOW_ON_MY_DESK = false;
 
 const tags = ["Web / Mobile", "Case Study", "Shipped"];
 
@@ -50,35 +55,6 @@ const photos = [
     src: "/images/ibm/photo-4.jpg",
     alt: "IBM racing simulator in front of a large track display",
     caption: "Taking a quick break to test out the racing sim at the Innovation Studio",
-  },
-];
-
-// Agent project: the two directions weighed for the identity
-const agentOptions = [
-  {
-    kicker: "OPTION A",
-    title: "A character mascot",
-    body: "Friendly and memorable, but a face promises more understanding than the AI has, and one character can't show several agents at once.",
-  },
-  {
-    kicker: "OPTION B",
-    title: "A faceless presence",
-    body: "Personality comes from movement instead, and the form can split apart to show agents working in parallel. This is the direction I took.",
-  },
-];
-
-const agentDecisions = [
-  {
-    title: "Built from the eight bars",
-    body: "Eight horizontal bands borrow the rhythm and negative space of IBM's logo.",
-  },
-  {
-    title: "Separation means delegation",
-    body: "The form splits as agents take on work and rejoins as their findings come together.",
-  },
-  {
-    title: "Calm by default",
-    body: "Quiet at rest and expressive only when something is happening, with a reduced-motion mode.",
   },
 ];
 
@@ -201,22 +177,35 @@ export default function IbmPage() {
               </div>
             </section>
 
-            {/* Reading */}
+            {/* Reading: hidden for now; flip SHOW_ON_MY_DESK to bring it back */}
+            {SHOW_ON_MY_DESK && (
+              <section className="mb-32 sm:mb-40">
+                <div className="max-w-2xl mb-10">
+                  <p className="text-xs tracking-wide text-[#0f62fe] mb-3">ON MY DESK</p>
+                  <h2 className="font-serif text-2xl sm:text-3xl leading-snug text-balance mb-6">
+                    Learning the language of data visualization
+                  </h2>
+                  <p className="text-sm text-neutral-500 leading-relaxed text-pretty">
+                    I came into this role with no background in data visualization. Alongside my manager and
+                    everyone at IBM who&apos;s been so generous with their time, Edward R. Tufte&apos;s{" "}
+                    <em>The Visual Display of Quantitative Information</em> gave me the fundamentals, and the
+                    vocabulary to put what I was seeing into words.
+                  </p>
+                </div>
+
+                <IbmBookshelf />
+              </section>
+            )}
+
+            {/* Process: one Assistant reply that gains fidelity as you scroll */}
             <section className="mb-32 sm:mb-40">
               <div className="max-w-2xl mb-10">
-                <p className="text-xs tracking-wide text-[#0f62fe] mb-3">ON MY DESK</p>
-                <h2 className="font-serif text-2xl sm:text-3xl leading-snug text-balance mb-6">
-                  Learning the language of data visualization
+                <p className="text-xs tracking-wide text-[#0f62fe] mb-3">PROCESS</p>
+                <h2 className="font-serif text-2xl sm:text-3xl leading-snug text-balance">
+                  From mid-fi to a working prototype
                 </h2>
-                <p className="text-sm text-neutral-500 leading-relaxed text-pretty">
-                  I came into this role with no background in data visualization. Alongside my manager and
-                  everyone at IBM who&apos;s been so generous with their time, Edward R. Tufte&apos;s{" "}
-                  <em>The Visual Display of Quantitative Information</em> gave me the fundamentals, and the
-                  vocabulary to put what I was seeing into words.
-                </p>
               </div>
-
-              <IbmBookshelf />
+              <IbmChartProcess />
             </section>
 
             {/* Business impact, and the rapid prototyping with Bob that got it there */}
@@ -261,66 +250,27 @@ export default function IbmPage() {
           >
             <ProjectBanner index="02" label="AGENTIC AI" title="A motion identity for Maximo's AI agents" />
 
-            <div className="max-w-2xl pt-10 sm:pt-14 mb-20 sm:mb-24">
+            <div className="max-w-2xl mx-auto text-center pt-10 sm:pt-14 mb-20 sm:mb-24">
               <h2 className="font-serif text-2xl sm:text-3xl leading-snug text-balance mb-6">
                 An abstract intelligence that comes alive through its movement
               </h2>
-              <p className="text-sm text-neutral-500 leading-relaxed text-pretty mb-4">
+              <p className="text-sm text-neutral-500 leading-relaxed text-balance">
                 As Maximo Assistant grows into an agentic experience, with specialized agents investigating
                 issues in the background, I explored how to give that intelligence a recognizable presence.
-                Drawing on IBM&apos;s eight-bar logo and Studio Dumbar&apos;s motion work for OpenAI, the
-                identity is built from eight independent bands of IBM Blue.
-              </p>
-              <p className="text-sm text-neutral-500 leading-relaxed text-pretty">
-                Parts of this work are confidential, so I&apos;m sharing the thinking rather than the final
-                screens. If you&apos;d like a walkthrough of the full prototype, reach out at{" "}
-                <a href="mailto:rowenlatif@gmail.com" className="font-semibold text-neutral-900 hover:text-[#0f62fe] transition-colors">
-                  rowenlatif@gmail.com
-                </a>
-                .
+                Drawing on IBM&apos;s eight-bar logo and Studio Dumbar&apos;s motion work for OpenAI, I built the
+                identity from eight independent bands of IBM Blue.
               </p>
             </div>
 
-            {/* The big decision: a character, or a presence */}
+            {/* Process: research to moodboard to concept to interaction, on one canvas */}
             <section className="mb-20 sm:mb-24">
-              <div className="max-w-2xl mb-8">
-                <p className="text-xs tracking-wide text-[#0f62fe] mb-3">IDEATION</p>
-                <h2 className="font-serif text-2xl sm:text-3xl leading-snug text-balance mb-4">
-                  A mascot with a face, or a presence without one?
-                </h2>
-                <p className="text-sm text-neutral-500 leading-relaxed text-pretty">
-                  A character would be friendly and memorable. A faceless presence, closer to Siri&apos;s
-                  orb, would let motion do the talking.
-                </p>
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {agentOptions.map((o) => (
-                  <div key={o.title} className="rounded-lg border border-neutral-200 bg-white p-6 sm:p-7">
-                    <p className="text-xs tracking-wide text-neutral-400 mb-3">{o.kicker}</p>
-                    <h3 className="font-serif text-xl text-neutral-900 mb-3">{o.title}</h3>
-                    <p className="text-sm text-neutral-500 leading-relaxed text-pretty">{o.body}</p>
-                  </div>
-                ))}
-              </div>
-            </section>
-
-            {/* Decisions that followed from going abstract */}
-            <section className="mb-20 sm:mb-24">
-              <div className="max-w-2xl mb-8">
-                <p className="text-xs tracking-wide text-[#0f62fe] mb-3">SOLUTION</p>
+              <div className="max-w-2xl mb-10">
+                <p className="text-xs tracking-wide text-[#0f62fe] mb-3">PROCESS</p>
                 <h2 className="font-serif text-2xl sm:text-3xl leading-snug text-balance">
-                  Personality through motion
+                  Finding the right amount of human for an AI
                 </h2>
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-x-10 gap-y-8">
-                {agentDecisions.map((d, i) => (
-                  <div key={d.title}>
-                    <p className="text-xs text-neutral-400 mb-2">0{i + 1}</p>
-                    <h3 className="text-sm font-medium text-neutral-900 mb-2">{d.title}</h3>
-                    <p className="text-sm text-neutral-500 leading-relaxed text-pretty">{d.body}</p>
-                  </div>
-                ))}
-              </div>
+              <IbmAgentProcess />
             </section>
 
             {/* The interactive motion study is confidential for now, so it stays hidden behind

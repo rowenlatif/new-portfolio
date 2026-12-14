@@ -18,7 +18,6 @@ type Props = {
   /** Short project name shown in the cursor, e.g. "SELFSERVE" */
   cursorLabel: string;
   title: string;
-  meta?: string;
   image: { src: string; alt: string };
   /** Accent of the page the card sits on, as a hex colour */
   accent: string;
@@ -28,7 +27,7 @@ const SPARKS = [0, 45, 90, 135, 180, 225, 270, 315];
 
 type Burst = { key: number; x: number; y: number; size: number };
 
-export default function NextProjectCard({ href, eyebrow, cursorLabel, title, meta = "Case Study / UX", image, accent }: Props) {
+export default function NextProjectCard({ href, eyebrow, cursorLabel, title, image, accent }: Props) {
   const router = useRouter();
   const [bursts, setBursts] = useState<Burst[]>([]);
   const boxRef = useRef<HTMLAnchorElement>(null);
@@ -110,14 +109,12 @@ export default function NextProjectCard({ href, eyebrow, cursorLabel, title, met
 
         <div className="flex flex-1 flex-col justify-between gap-8">
           <p className="text-xs tracking-wide text-[var(--accent)]">
-            <span className="text-neutral-400 mr-2">NEXT</span>
             {eyebrow}
           </p>
           <div>
             <h3 className="font-serif text-2xl sm:text-[26px] leading-snug text-balance mb-3 text-neutral-900 transition-colors duration-300 group-hover:text-[var(--accent)]">
               {title}
             </h3>
-            <p className="text-xs text-neutral-500">{meta}</p>
             <span className="mt-6 inline-flex items-center gap-2 text-xs text-neutral-900">
               Next project
               <span

@@ -21,7 +21,7 @@ const projects: Project[] = [
     id: "data-viz",
     index: "01",
     label: "DATA VISUALIZATION",
-    title: "From flat tables to charts you can act on",
+    title: "Transforming flat data into interactive AI visualizations",
     desc: "Maximo Assistant answered questions with dense tables. I designed how it visualizes operational data, so maintenance teams can scan, compare, and spot what needs attention at a glance.",
     art: "chart",
   },

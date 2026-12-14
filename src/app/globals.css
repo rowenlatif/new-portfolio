@@ -332,8 +332,20 @@ iframe.instagram-media {
   animation: picker-arrow-drop 0.5s ease-out;
 }
 
+/* Sideways version for the "next project" card at the end of each case study */
+@keyframes picker-arrow-next {
+  0% { transform: translateX(0); }
+  40% { transform: translateX(10px); opacity: 0; }
+  41% { transform: translateX(-10px); opacity: 0; }
+  100% { transform: translateX(0); opacity: 1; }
+}
+
+.picker-arrow-next {
+  animation: picker-arrow-next 0.5s ease-out;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .picker-press, .picker-ripple, .picker-spark, .picker-arrow-drop { animation: none; }
+  .picker-press, .picker-ripple, .picker-spark, .picker-arrow-drop, .picker-arrow-next { animation: none; }
   .picker-ripple, .picker-spark { display: none; }
 }
 

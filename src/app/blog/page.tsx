@@ -27,7 +27,7 @@ export default function BlogPage() {
         Blog
       </h1>
       <p className="intro-slide-up text-neutral-600 leading-relaxed mb-12" style={{ animationDelay: "0.2s" }}>
-        Welcome to my little corner of the Internet ˚ʚ♡ɞ˚
+        Welcome to my little corner of the Internet
       </p>
 
       <BlogList posts={posts} />

@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import NextProjectCard from "@/components/NextProjectCard";
 
 function Eyebrow({ children }: { children: React.ReactNode }) {
   return (
@@ -298,30 +298,15 @@ export default function SeeFoodPage() {
             <ImagePlaceholder caption="early debug render of scanline dish reveal" />
           </section>
 
-          {/* Next in collection */}
-          <Link
+          {/* Next in the collection */}
+          <NextProjectCard
             href="/kappa-theta-pi"
-            className="block rounded-2xl border border-neutral-200 p-6 hover:bg-neutral-50 transition-colors"
-          >
-            <div className="flex items-center gap-6">
-              <div className="relative w-24 h-16 shrink-0 rounded-lg overflow-hidden bg-neutral-100">
-                <Image
-                  src="https://framerusercontent.com/images/LAyVi4L81e58X40TCrc6VqTIEkM.png"
-                  alt="Kappa Theta Pi Recruitment App"
-                  fill
-                  className="object-cover"
-                />
-              </div>
-              <div>
-                <p className="text-orange-600 text-xs font-medium tracking-wide mb-1">
-                  ✧˖° Next in the collection.
-                </p>
-                <p className="font-serif text-lg text-neutral-900">
-                  Kappa Theta Pi Recruitment App
-                </p>
-              </div>
-            </div>
-          </Link>
+            eyebrow="KAPPA THETA PI"
+            cursorLabel="KAPPA THETA PI"
+            title="Kappa Theta Pi Recruitment App"
+            image={{ src: "https://framerusercontent.com/images/LAyVi4L81e58X40TCrc6VqTIEkM.png", alt: "Kappa Theta Pi Recruitment App preview" }}
+            accent="#ea580c"
+          />
         </div>
       </div>
     </main>

@@ -1,4 +1,5 @@
 import Image from "next/image";
+import NextProjectCard from "@/components/NextProjectCard";
 
 const NAVY = "#0b3d78";
 
@@ -478,16 +479,14 @@ export default function KappaThetaPiPage() {
           </section>
 
           {/* Next in the collection */}
-          <a
+          <NextProjectCard
             href="/cinecircle"
-            className="block border border-neutral-800 rounded hover:-rotate-1 transition-transform p-10 text-center"
-          >
-            <p className="text-xs text-neutral-500 mb-3">CINECIRCLE, 2025</p>
-            <h3 className="font-serif text-2xl mb-3">
-              Designing how South Asian Audiences express film discussions
-            </h3>
-            <p className="text-sm text-neutral-500">Case Study / UX</p>
-          </a>
+            eyebrow="CINECIRCLE, 2025"
+            cursorLabel="CINECIRCLE"
+            title="Expressing Authentic Film Discussions for South Asian Audiences"
+            image={{ src: "https://framerusercontent.com/images/ZLt8SqQeZovOg8ivf9lrFa3RfQ.png", alt: "CineCircle preview" }}
+            accent="#0b3d78"
+          />
         </div>
       </div>
     </main>

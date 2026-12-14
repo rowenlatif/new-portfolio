@@ -33,18 +33,75 @@ function byMonth(posts: ListedPost[]) {
   return groups;
 }
 
-// The list, with a tag filter and newest/oldest order. Posts arrive newest first.
+type View = { tags: string[]; order: Order };
+
+// A small icon button that opens a menu under it. Closes on an outside click or Escape.
+function MenuButton({
+  label,
+  active,
+  icon,
+  children,
+}: {
+  label: string;
+  active: boolean;
+  icon: React.ReactNode;
+  children: React.ReactNode;
+}) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: PointerEvent) => {
+      if (!ref.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("pointerdown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  return (
+    <div ref={ref} className="relative">
+      <button
+        type="button"
+        aria-label={label}
+        title={label}
+        aria-expanded={open}
+        onClick={() => setOpen((o) => !o)}
+        className={`relative grid h-9 w-9 place-items-center rounded-full border transition-colors ${
+          open || active
+            ? "border-olive text-olive"
+            : "border-neutral-300 bg-white text-neutral-600 hover:border-neutral-500 hover:text-neutral-900"
+        }`}
+      >
+        {icon}
+        {active && <span aria-hidden className="absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full bg-olive" />}
+      </button>
+      {open && (
+        <div className="modal-pop-in absolute right-0 top-full z-50 mt-2 origin-top-right rounded-2xl border border-neutral-200 bg-white p-4 shadow-[0_18px_40px_-20px_rgba(0,0,0,0.25)]">
+          {children}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// The list, with a tag filter (pick any number of tags) and newest/oldest order.
+// Posts arrive newest first.
 export default function BlogList({ posts }: { posts: ListedPost[] }) {
-  const [tag, setTag] = useState<string | null>(null);
-  const [order, setOrder] = useState<Order>("newest");
-  // What the list is showing. It trails the buttons by a moment so the old posts can fade out
+  const [view, setView] = useState<View>({ tags: [], order: "newest" });
+  // What the list is showing. It trails the controls by a moment so the old posts can fade out
   // before the new ones fade in, instead of swapping instantly.
-  const [shown, setShown] = useState<{ tag: string | null; order: Order }>({ tag: null, order: "newest" });
+  const [shown, setShown] = useState<View>(view);
   const [fading, setFading] = useState(false);
   const swapTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const change = (next: { tag: string | null; order: Order }) => {
-    setTag(next.tag);
-    setOrder(next.order);
+  const change = (next: View) => {
+    setView(next);
     clearTimeout(swapTimer.current);
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return setShown(next);
     setFading(true);
@@ -55,6 +112,9 @@ export default function BlogList({ posts }: { posts: ListedPost[] }) {
   };
   useEffect(() => () => clearTimeout(swapTimer.current), []);
 
+  const toggleTag = (t: string) =>
+    change({ ...view, tags: view.tags.includes(t) ? view.tags.filter((x) => x !== t) : [...view.tags, t] });
+
   // Most-used tags first, so the filter leads with what you write about most.
   const allTags = useMemo(() => {
     const counts = new Map<string, number>();
@@ -62,53 +122,83 @@ export default function BlogList({ posts }: { posts: ListedPost[] }) {
     return [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([t]) => t);
   }, [posts]);
 
+  // A post shows if it has any of the picked tags.
   const groups = useMemo(() => {
-    const list = shown.tag ? posts.filter((p) => p.tags.includes(shown.tag!)) : posts;
+    const list = shown.tags.length ? posts.filter((p) => p.tags.some((t) => shown.tags.includes(t))) : posts;
     return byMonth(shown.order === "newest" ? list : [...list].reverse());
   }, [posts, shown]);
 
   if (posts.length === 0) return <p className="text-neutral-600">Nothing here yet. Soon!</p>;
 
+  // Picked tags in the same order the menu lists them
+  const picked = allTags.filter((t) => view.tags.includes(t));
+
+  const pill = (selected: boolean) =>
+    `rounded-full border px-3.5 py-1 text-sm whitespace-nowrap transition-colors ${
+      selected
+        ? "border-olive bg-olive text-white"
+        : "border-neutral-300 bg-white text-neutral-700 hover:border-neutral-500 hover:text-neutral-900"
+    }`;
+
   return (
     <>
+      {/* z-20 keeps the open menus above the list, which sits in its own animated layer */}
       <div
-        className="intro-fade-up flex flex-col-reverse sm:flex-row sm:items-start justify-between gap-4 pb-6 mb-12 border-b border-neutral-200"
+        className="intro-fade-up relative z-20 flex items-center justify-between gap-4 pb-6 mb-12 border-b border-neutral-200"
         style={{ animationDelay: "0.3s" }}
       >
-        <div role="radiogroup" aria-label="Filter by tag" className="flex flex-wrap gap-2">
-          {[null, ...allTags].map((t) => {
-            const selected = tag === t;
-            return (
-              <button
-                key={t ?? "all"}
-                type="button"
-                role="radio"
-                aria-checked={selected}
-                onClick={() => change({ tag: t, order })}
-                className={`rounded-full border px-4 py-1.5 text-sm transition-colors ${
-                  selected
-                    ? "border-olive bg-olive text-white"
-                    : "border-neutral-300 bg-white text-neutral-700 hover:border-neutral-500 hover:text-neutral-900"
-                }`}
-              >
-                {t ?? "all"}
+        <p className="text-sm text-neutral-500">
+          {picked.length ? <span className="text-olive">{picked.join(", ")}</span> : "All posts"}
+        </p>
+
+        <div className="flex shrink-0 items-center gap-2">
+          <MenuButton
+            label="Filter by tag"
+            active={picked.length > 0}
+            icon={
+              <svg aria-hidden width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
+                <path d="M2 4h12M4.5 8h7M7 12h2" />
+              </svg>
+            }
+          >
+            <div aria-label="Filter by tag" role="group" className="flex w-64 flex-wrap gap-2">
+              <button type="button" aria-pressed={picked.length === 0} onClick={() => change({ ...view, tags: [] })} className={pill(picked.length === 0)}>
+                all
               </button>
-            );
-          })}
-        </div>
-        <div role="radiogroup" aria-label="Order" className="shrink-0 self-end sm:self-auto inline-flex rounded-full border border-neutral-300 bg-white p-1 text-sm">
-          {(["newest", "oldest"] as const).map((o) => (
-            <button
-              key={o}
-              type="button"
-              role="radio"
-              aria-checked={order === o}
-              onClick={() => change({ tag, order: o })}
-              className={`rounded-full px-4 py-1 transition-colors ${order === o ? "bg-olive text-white" : "text-neutral-600 hover:text-neutral-900"}`}
-            >
-              {o}
-            </button>
-          ))}
+              {allTags.map((t) => (
+                <button key={t} type="button" aria-pressed={view.tags.includes(t)} onClick={() => toggleTag(t)} className={pill(view.tags.includes(t))}>
+                  {t}
+                </button>
+              ))}
+            </div>
+          </MenuButton>
+
+          <MenuButton
+            label="Sort"
+            active={view.order !== "newest"}
+            icon={
+              <svg aria-hidden width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M5 13V3M2.5 5.5 5 3l2.5 2.5M11 3v10M8.5 10.5 11 13l2.5-2.5" />
+              </svg>
+            }
+          >
+            <div role="radiogroup" aria-label="Sort" className="flex flex-col gap-1 w-32">
+              {(["newest", "oldest"] as const).map((o) => (
+                <button
+                  key={o}
+                  type="button"
+                  role="radio"
+                  aria-checked={view.order === o}
+                  onClick={() => change({ ...view, order: o })}
+                  className={`rounded-lg px-3 py-1.5 text-left text-sm transition-colors ${
+                    view.order === o ? "bg-olive text-white" : "text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900"
+                  }`}
+                >
+                  {o}
+                </button>
+              ))}
+            </div>
+          </MenuButton>
         </div>
       </div>
 
@@ -118,7 +208,7 @@ export default function BlogList({ posts }: { posts: ListedPost[] }) {
         className={`transition-[opacity,translate] ease-out motion-reduce:transition-none ${fading ? "opacity-0 translate-y-1.5" : "opacity-100 translate-y-0"}`}
         style={{ transitionDuration: `${FADE_MS}ms` }}
       >
-      {groups.length === 0 && <p className="text-neutral-600">Nothing tagged {shown.tag} yet.</p>}
+      {groups.length === 0 && <p className="text-neutral-600">Nothing tagged {shown.tags.join(" or ")} yet.</p>}
 
       {groups.map((group) => (
         <section key={group.month} className="mb-14">

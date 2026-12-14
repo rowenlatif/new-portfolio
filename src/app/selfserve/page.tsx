@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import NextProjectCard from "@/components/NextProjectCard";
 import ScrollProgress from "@/components/ScrollProgress";
 import CaseStudyContents from "@/components/CaseStudyContents";
 import FlipBook from "@/components/FlipBook";
@@ -376,42 +376,15 @@ export default function SelfServePage() {
           </div>
         </section>
 
-        {/* NEXT */}
-        <section className="mb-10 py-10 flex justify-center">
-          <Link
-            href="/cinecircle"
-            className="group inline-flex items-stretch gap-4 w-fit rounded-[3px] border-[0.5px] border-neutral-200 bg-white pr-5 pb-3 transition-[transform,border-color] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] hover:border-neutral-500 hover:rotate-1"
-          >
-            <div className="flex flex-col justify-center gap-2 py-[60px] pl-[50px]">
-              <p className="text-xs text-neutral-400">CINECIRCLE, 2025</p>
-              <div className="relative">
-                <h3 className="font-serif text-lg text-neutral-900">
-                  Expressing Authentic Film Discussions
-                  <br />
-                  for South Asian Audiences
-                </h3>
-                <h3
-                  aria-hidden
-                  className="absolute inset-0 font-serif text-lg text-olive [clip-path:inset(0_100%_0_0)] transition-[clip-path] duration-500 ease-out group-hover:[clip-path:inset(0_0%_0_0)]"
-                >
-                  Expressing Authentic Film Discussions
-                  <br />
-                  for South Asian Audiences
-                </h3>
-              </div>
-              <p className="text-xs text-neutral-500">Case Study / UX</p>
-            </div>
-            <div className="relative w-[201.5px] h-[206px] shrink-0 self-center">
-              <Image
-                src="https://framerusercontent.com/images/ZLt8SqQeZovOg8ivf9lrFa3RfQ.png"
-                alt="CineCircle preview"
-                fill
-                className="object-contain"
-                loading="eager"
-              />
-            </div>
-          </Link>
-        </section>
+        {/* Next in the collection */}
+        <NextProjectCard
+          href="/cinecircle"
+          eyebrow="CINECIRCLE, 2025"
+          cursorLabel="CINECIRCLE"
+          title="Expressing Authentic Film Discussions for South Asian Audiences"
+          image={{ src: "https://framerusercontent.com/images/ZLt8SqQeZovOg8ivf9lrFa3RfQ.png", alt: "CineCircle preview" }}
+          accent="#6a7040"
+        />
       </div>
     </main>
   );

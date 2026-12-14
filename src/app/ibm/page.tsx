@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
+import NextProjectCard from "@/components/NextProjectCard";
 import { setCursorLabel, setCursorStyled } from "@/components/CustomCursor";
 import ScrollProgress from "@/components/ScrollProgress";
 import BackToTop from "@/components/BackToTop";
@@ -14,6 +14,9 @@ import IbmAgentIdentity, { IbmAgentSizes } from "@/components/IbmAgentIdentity";
 
 // IBM's brand blue; the next-project hover uses it too (text-[#0f62fe]).
 const IBM_BLUE = "#0f62fe";
+
+// Flip to true to bring back the interactive agent motion study.
+const SHOW_AGENT_DESIGN = false;
 
 const tags = ["Web / Mobile", "Case Study", "Shipped"];
 
@@ -320,46 +323,63 @@ export default function IbmPage() {
               </div>
             </section>
 
-            {/* A live take on the motion study */}
-            <section className="mb-20 sm:mb-24">
-              <div className="max-w-2xl mb-8">
+            {/* The interactive motion study is confidential for now, so it stays hidden behind
+                SHOW_AGENT_DESIGN and this note takes its place. */}
+            {SHOW_AGENT_DESIGN ? (
+              <>
+                {/* A live take on the motion study */}
+                <section className="mb-20 sm:mb-24">
+                  <div className="max-w-2xl mb-8">
+                    <p className="text-xs tracking-wide text-[#0f62fe] mb-3">DESIGN</p>
+                    <h2 className="font-serif text-2xl sm:text-3xl leading-snug text-balance mb-4">
+                      Six states, one request
+                    </h2>
+                    <p className="text-sm text-neutral-500 leading-relaxed text-pretty">
+                      Step through each state, or play the full sequence on a simulated request.
+                    </p>
+                  </div>
+                  <IbmAgentIdentity />
+                </section>
+
+                {/* How it scales in the product; part of the DESIGN section above, so no eyebrow */}
+                <section>
+                  <div className="max-w-2xl mb-8">
+                    <h3 className="font-serif text-xl sm:text-2xl leading-snug text-balance mb-4">
+                      From a 24px icon to the full Assistant panel
+                    </h3>
+                    <p className="text-sm text-neutral-500 leading-relaxed text-pretty">
+                      An enterprise identity has to work in a crowded navigation bar as well as on its own. I tested
+                      the form at the three sizes Maximo needs, simplifying the motion as it gets smaller.
+                    </p>
+                  </div>
+                  <IbmAgentSizes />
+                </section>
+              </>
+            ) : (
+              <section className="max-w-xl mx-auto text-center py-6">
                 <p className="text-xs tracking-wide text-[#0f62fe] mb-3">DESIGN</p>
                 <h2 className="font-serif text-2xl sm:text-3xl leading-snug text-balance mb-4">
-                  Six states, one request
+                  The final designs are available on request
                 </h2>
                 <p className="text-sm text-neutral-500 leading-relaxed text-pretty">
-                  Step through each state, or play the full sequence on a simulated request.
+                  The motion system and its product states are still confidential. I&apos;d be glad to walk
+                  you through them. Reach out at{" "}
+                  <a href="mailto:rowenlatif@gmail.com" className="font-semibold text-neutral-900 hover:text-[#0f62fe] transition-colors">
+                    rowenlatif@gmail.com
+                  </a>
+                  .
                 </p>
-              </div>
-              <IbmAgentIdentity />
-            </section>
-
-            {/* How it scales in the product; part of the DESIGN section above, so no eyebrow */}
-            <section>
-              <div className="max-w-2xl mb-8">
-                <h3 className="font-serif text-xl sm:text-2xl leading-snug text-balance mb-4">
-                  From a 24px icon to the full Assistant panel
-                </h3>
-                <p className="text-sm text-neutral-500 leading-relaxed text-pretty">
-                  An enterprise identity has to work in a crowded navigation bar as well as on its own. I tested
-                  the form at the three sizes Maximo needs, simplifying the motion as it gets smaller.
-                </p>
-              </div>
-              <IbmAgentSizes />
-            </section>
+              </section>
+            )}
           </div>
 
-          {/* In progress */}
+          {/* Life on the team */}
           <section className="mb-24">
             <div className="max-w-2xl mx-auto text-center mb-12 sm:mb-16">
-              <p className="text-xs tracking-wide text-[#0f62fe] mb-3">IN THE WORKS</p>
+              <p className="text-xs tracking-wide text-[#0f62fe] mb-3">BEYOND THE WORK</p>
               <h2 className="font-serif text-2xl sm:text-3xl mb-4">A look inside my time at IBM</h2>
               <p className="text-sm text-neutral-500 leading-relaxed">
-                If you&apos;d like to see the full case study, feel free to reach out at{" "}
-                <a href="mailto:rowenlatif@gmail.com" className="font-semibold text-neutral-900 hover:text-[#0f62fe] transition-colors">
-                  rowenlatif@gmail.com
-                </a>
-                . In the meantime, here are a few moments from my time on the team so far.
+                Between the design critiques and Maximo demos, here are a few moments from my time on the team.
               </p>
             </div>
 
@@ -385,42 +405,15 @@ export default function IbmPage() {
             </div>
           </section>
 
-          {/* Next in collection */}
-          <section className="mb-10 py-10 flex justify-center">
-            <Link
-              href="/selfserve"
-              className="group inline-flex items-stretch gap-4 w-fit rounded-[3px] border-[0.5px] border-neutral-200 bg-white pr-5 pb-3 transition-[transform,border-color] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] hover:border-neutral-500 hover:rotate-1"
-            >
-              <div className="flex flex-col justify-center gap-2 py-[60px] pl-[50px]">
-                <p className="text-xs text-neutral-400">SELFSERVE, 2026</p>
-                <div className="relative">
-                  <h3 className="font-serif text-lg text-neutral-900">
-                    AI-Powered Operations Platform
-                    <br />
-                    for Boutique Hotels
-                  </h3>
-                  <h3
-                    aria-hidden
-                    className="absolute inset-0 font-serif text-lg text-[#0f62fe] [clip-path:inset(0_100%_0_0)] transition-[clip-path] duration-500 ease-out group-hover:[clip-path:inset(0_0%_0_0)]"
-                  >
-                    AI-Powered Operations Platform
-                    <br />
-                    for Boutique Hotels
-                  </h3>
-                </div>
-                <p className="text-xs text-neutral-500">Case Study / UX</p>
-              </div>
-              <div className="relative w-[201.5px] h-[206px] shrink-0 self-center">
-                <Image
-                  src="/images/card-selfserve.png"
-                  alt="SelfServe preview"
-                  fill
-                  className="object-contain"
-                  loading="eager"
-                />
-              </div>
-            </Link>
-          </section>
+          {/* Next in the collection */}
+          <NextProjectCard
+            href="/selfserve"
+            eyebrow="SELFSERVE, 2026"
+            cursorLabel="SELFSERVE"
+            title="AI-Powered Operations Platform for Boutique Hotels"
+            image={{ src: "/images/card-selfserve.png", alt: "SelfServe preview" }}
+            accent="#0f62fe"
+          />
         </div>
       </div>
     </main>

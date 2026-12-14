@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import NextProjectCard from "@/components/NextProjectCard";
 import CineCircleFeedScroll from "@/components/CineCircleFeedScroll";
 import ScrollProgress from "@/components/ScrollProgress";
 import CaseStudyContents from "@/components/CaseStudyContents";
@@ -383,42 +383,15 @@ export default function CineCirclePage() {
             </div>
           </section>
 
-          {/* Next in collection */}
-          <section className="mb-10 py-10 flex justify-center">
-            <Link
-              href="/selfserve"
-              className="group inline-flex items-stretch gap-4 w-fit rounded-[3px] border-[0.5px] border-neutral-200 bg-white pr-5 pb-3 transition-[transform,border-color] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] hover:border-neutral-500 hover:rotate-1"
-            >
-              <div className="flex flex-col justify-center gap-2 py-[60px] pl-[50px]">
-                <p className="text-xs text-neutral-400">SELFSERVE, 2026</p>
-                <div className="relative">
-                  <h3 className="font-serif text-lg text-neutral-900">
-                    AI-Powered Operations Platform
-                    <br />
-                    for Boutique Hotels
-                  </h3>
-                  <h3
-                    aria-hidden
-                    className="absolute inset-0 font-serif text-lg text-rose-600 [clip-path:inset(0_100%_0_0)] transition-[clip-path] duration-500 ease-out group-hover:[clip-path:inset(0_0%_0_0)]"
-                  >
-                    AI-Powered Operations Platform
-                    <br />
-                    for Boutique Hotels
-                  </h3>
-                </div>
-                <p className="text-xs text-neutral-500">Case Study / UX</p>
-              </div>
-              <div className="relative w-[201.5px] h-[206px] shrink-0 self-center">
-                <Image
-                  src="/images/card-selfserve.png"
-                  alt="SelfServe preview"
-                  fill
-                  className="object-contain"
-                  loading="eager"
-                />
-              </div>
-            </Link>
-          </section>
+          {/* Next in the collection */}
+          <NextProjectCard
+            href="/selfserve"
+            eyebrow="SELFSERVE, 2026"
+            cursorLabel="SELFSERVE"
+            title="AI-Powered Operations Platform for Boutique Hotels"
+            image={{ src: "/images/card-selfserve.png", alt: "SelfServe preview" }}
+            accent="#e11d48"
+          />
         </div>
       </div>
     </main>

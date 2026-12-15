@@ -71,8 +71,9 @@ export function HoverLabel({
 
 const LINK_DELAYS = ["0.5s", "0.56s", "0.62s", "0.68s", "0.74s"];
 
-// Pages with no site nav or footer at all (the local blog editor is its own little app).
-const CHROMELESS = ["/blog/write"];
+// Pages with no site nav or footer at all (the local blog editor and the
+// application page for The Avenue have their own layouts).
+const CHROMELESS = ["/blog/write", "/the-avenue"];
 export const isChromeless = (pathname: string) => CHROMELESS.includes(pathname);
 
 // Pages where the nav stays visible instead of hiding on scroll down.

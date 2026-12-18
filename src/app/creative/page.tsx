@@ -423,6 +423,21 @@ const CHOP_DOC_URL = `https://drive.google.com/file/d/${CHOP_DOC_ID}/view`;
 // the YouTube link stays in the buttons above.
 const CHOP_VIDEO = "/videos/creative/chop-chop-trailer.mp4";
 
+const MOTION_TRACKER_VIDEO = "/videos/creative/motion-tracker.mp4";
+const MOTION_TRACKER_ASPECT = 1080 / 1952;
+
+function MotionTrackerMedia() {
+  return (
+    <div className="relative w-full rounded-xl overflow-hidden bg-black shadow-xl" style={{ aspectRatio: `1 / ${MOTION_TRACKER_ASPECT}` }}>
+      <AutoplayVideo
+        src={MOTION_TRACKER_VIDEO}
+        aria-label="Hand and eye tracking demo"
+        className="absolute inset-0 w-full h-full object-cover"
+      />
+    </div>
+  );
+}
+
 /* The trailer plays muted on a loop as soon as it loads; the speaker button turns the music on. */
 function ChopTrailer() {
   const video = useRef<HTMLVideoElement>(null);
@@ -738,22 +753,6 @@ function PixelDressUpMedia() {
 
 
 /* Stand-in boxes for projects whose assets aren't in yet. */
-function PlaceholderMedia({ boxes }: { boxes: { aspect: string; label: string }[] }) {
-  return (
-    <div className="flex flex-wrap justify-center gap-6">
-      {boxes.map((box, i) => (
-        <div
-          key={i}
-          style={{ aspectRatio: box.aspect }}
-          className="h-48 sm:h-64 max-w-full flex items-center justify-center rounded-xl border border-dashed border-neutral-300 bg-neutral-50/80 text-xs tracking-wide text-neutral-400 uppercase px-4 text-center"
-        >
-          {box.label}
-        </div>
-      ))}
-    </div>
-  );
-}
-
 /* ---------- projects ---------- */
 
 type Tile =
@@ -764,6 +763,7 @@ type Tile =
   | { kind: "video"; src: string; label: string; aspect: number } // aspect = height / width
   | { kind: "instagram"; url: string; aspect: number }
   | { kind: "trailer"; src: string; poster: LightboxImage }
+  | { kind: "clip"; src: string; label: string; aspect: number } // a wide video, two columns in the gallery
   | { kind: "placeholder"; label: string; aspect: number };
 
 type Project = {
@@ -810,9 +810,8 @@ const projects: Project[] = [
     description: "An AR/VR experiment in hand and eye tracking interactions. Currently in the works, so check back soon!",
     tags: ["AR/VR"],
     links: [],
-    Media: () => <PlaceholderMedia boxes={[{ aspect: "16 / 9", label: "Work in progress" }]} />,
-    tiles: [{ kind: "placeholder", label: "Hand & Eye Tracking · in progress", aspect: 3 / 4 }],
-    placeholder: true,
+    Media: MotionTrackerMedia,
+    tiles: [{ kind: "clip", src: MOTION_TRACKER_VIDEO, label: "Hand and eye tracking demo", aspect: MOTION_TRACKER_ASPECT }],
   },
   {
     id: "chop-chop",
@@ -1020,7 +1019,7 @@ function tileAspect(tile: Tile) {
 const STICKER_TILE_PAD = 20;
 const tileExtraHeight = (tile: Tile) => (tile.kind === "image" && tile.sticker ? 2 * STICKER_TILE_PAD + 16 : 0);
 
-const tileSpan = (tile: Tile) => (tile.kind === "game" || tile.kind === "trailer" || (tile.kind === "image" && tile.span) ? 2 : 1);
+const tileSpan = (tile: Tile) => (tile.kind === "game" || tile.kind === "trailer" || tile.kind === "clip" || (tile.kind === "image" && tile.span) ? 2 : 1);
 
 /* One KTP post as a tile in its own shape: its embed, scaled to the tile's width with the header cropped off. */
 const IG_EMBED_W = 326;
@@ -1109,6 +1108,15 @@ function GalleryTile({ placed, onOpen }: { placed: PlacedTile; onOpen: () => voi
         poster={tile.poster.src}
         aria-label={tile.poster.alt}
         className="block w-full aspect-video object-cover bg-black"
+      />
+    );
+  } else if (tile.kind === "clip") {
+    body = (
+      <AutoplayVideo
+        src={tile.src}
+        aria-label={tile.label}
+        className="block w-full object-cover bg-black"
+        style={{ aspectRatio: `1 / ${tile.aspect}` }}
       />
     );
   } else if (tile.kind === "game") {

@@ -215,7 +215,7 @@ export default function IbmPage() {
                 {/* The Playback in one line, the key facts swept blue like the problem statement */}
                 <h2 className="font-serif text-2xl sm:text-3xl leading-snug text-balance mb-6">
                   <BlueSweepText>Prototyping rapidly with Bob</BlueSweepText>, I brought working concepts to a
-                  mid-project Playback for{" "}
+                  presentation for{" "}
                   <span className="whitespace-nowrap"><BlueSweepText delay={450}>80+ people</BlueSweepText></span> across the AI
                   team, with VPs in the room. Afterwards, the client{" "}
                   <BlueSweepText delay={900}>asked for my slide decks</BlueSweepText>.

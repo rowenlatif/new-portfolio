@@ -250,25 +250,42 @@ function Stage({
         </div>
       </div>
 
-      {/* Building blocks: the bands fly in and stack into the form */}
+      {/* Building blocks: the bands fly in and stack into the form, then keep
+          drifting gently with a highlight sweeping across. The box keeps the
+          mark's real proportions (band 7.5% of its width, gap 5%). */}
       {active === 3 && (
-        <div className="absolute inset-0 flex flex-col items-center justify-center gap-[6px]">
-          {WIDTHS.map((w, i) => (
-            <span
-              key={i}
-              style={
-                {
-                  width: `${w * 38}%`,
-                  "--dx": `${ASSEMBLE[i].dx}px`,
-                  "--dy": `${ASSEMBLE[i].dy}px`,
-                  "--r": `${ASSEMBLE[i].r}deg`,
-                  animationDelay: `${i * 70}ms`,
-                  backgroundImage: "linear-gradient(90deg, #a6c8ff 0%, #4589ff 40%, #0f62fe 75%, #0043ce 100%)",
-                } as CSSProperties
-              }
-              className="band-assemble block h-[10px] rounded-full"
-            />
-          ))}
+        <div className="absolute inset-0 flex items-center justify-center">
+          <div className="flex aspect-[1/0.95] w-[38%] max-w-[220px] flex-col items-center justify-between">
+            {WIDTHS.map((w, i) => (
+              <span
+                key={i}
+                style={
+                  {
+                    width: `${w * 100}%`,
+                    height: "7.9%",
+                    "--dx": `${ASSEMBLE[i].dx}px`,
+                    "--dy": `${ASSEMBLE[i].dy}px`,
+                    "--r": `${ASSEMBLE[i].r}deg`,
+                    animationDelay: `${i * 70}ms`,
+                  } as CSSProperties
+                }
+                className="band-assemble block"
+              >
+                <span
+                  className="band-anim relative block h-full w-full overflow-hidden rounded-full"
+                  style={
+                    {
+                      backgroundImage: "linear-gradient(90deg, #a6c8ff 0%, #4589ff 40%, #0f62fe 75%, #0043ce 100%)",
+                      "--drift": "6px",
+                      animation: `band-drift ${2.4 + (i % 3) * 0.5}s ease-in-out ${1 + i * 0.08}s infinite alternate`,
+                    } as CSSProperties
+                  }
+                >
+                  <span className="band-shine" style={{ animationDelay: `${1.2 + i * 0.09}s` }} />
+                </span>
+              </span>
+            ))}
+          </div>
         </div>
       )}
 
@@ -280,9 +297,7 @@ function Stage({
           <span className="grid h-7 w-7 place-items-center rounded-md bg-white/10 ring-1 ring-[#4589ff]">
             {active === 4 && <BandMark size={18} state="processing" />}
           </span>
-          <span className="text-xs text-white">
-            IBM <span className="font-semibold">Maximo</span>
-          </span>
+          <span aria-hidden className="block h-1.5 w-16 rounded-full bg-white/35" />
           <span className="ml-auto flex gap-2">
             {[0, 1, 2].map((i) => (
               <span key={i} className="h-2 w-2 rounded-full bg-white/25" />
@@ -321,7 +336,6 @@ export default function IbmAgentProcess() {
     <ScrollStory
       steps={steps}
       stage={(i) => <Stage active={i} moved={moved} onMove={(kind, spot) => setMoved((m) => ({ ...m, [kind]: spot }))} />}
-      caption="Illustrative. The real explorations are confidential."
     />
   );
 }

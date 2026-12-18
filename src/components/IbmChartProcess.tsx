@@ -79,9 +79,7 @@ function Stage({ active }: { active: number }) {
             <Line w="72px" dark />
           ) : (
             <>
-              <span className="text-white">
-                IBM <span className="font-semibold">Maximo</span>
-              </span>
+              <span aria-hidden className="block h-1.5 w-16 rounded-full bg-white/35" />
               <span
                 className={`ml-auto flex items-center gap-1.5 text-white transition-opacity duration-500 ${live ? "opacity-100" : "opacity-0"}`}
               >
@@ -313,7 +311,6 @@ export default function IbmChartProcess() {
     <ScrollStory
       steps={steps}
       stage={(i) => <Stage active={i} />}
-      caption="Illustrative, with made-up data. The real screens are confidential."
     />
   );
 }

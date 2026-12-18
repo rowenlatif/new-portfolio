@@ -245,9 +245,7 @@ export function IbmAgentSizes() {
       <figure className="rounded-lg border border-neutral-200 overflow-hidden bg-white">
         <div className="h-[180px] flex flex-col">
           <div className="flex items-center justify-between bg-[#161616] px-4 h-11">
-            <span className="text-xs text-white">
-              IBM <span className="font-semibold">Maximo</span>
-            </span>
+            <span aria-hidden className="block h-1.5 w-16 rounded-full bg-white/35" />
             <span className="flex items-center gap-3">
               <span className="h-3 w-3 rounded-full border border-neutral-500" />
               <span className="flex h-8 w-8 items-center justify-center bg-[#393939]">

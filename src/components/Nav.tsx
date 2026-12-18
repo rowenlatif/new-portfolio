@@ -9,7 +9,8 @@ export const navLinks = [
   { href: "/#projects", label: "projects" },
   { href: "/about", label: "about" },
   { href: "/creative", label: "creative" },
-  { href: "/blog", label: "blog" },
+  // Blog is hidden for now (see src/app/blog/layout.tsx). To bring it back, restore:
+  // { href: "/blog", label: "blog" },
 ];
 
 export function scrollToTop() {

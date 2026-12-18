@@ -54,7 +54,6 @@ const projects = [
     label: "IBM Maximo",
     href: "/ibm",
     title: <>AI Data Visualizations for Fortune 500 Asset Management</>,
-    tags: ["Dashboards", "Desktop"],
     image: "",
     video: "/videos/ibm/ibm-logo.mp4",
     imageBg: "bg-[#f5f5f5]",
@@ -66,10 +65,10 @@ const projects = [
     label: "SelfServe",
     href: "/selfserve",
     title: <>AI-Powered Operations Platform for Boutique Hotels</>,
-    tags: ["Desktop", "Shipped"],
     image: "/images/selfserve/staff-analytics.png",
     inset: { width: 2880, height: 2048 },
     imageBg: "bg-[#B2BE9E]",
+    dots: true,
     color: "#B2BE9E",
     cursor: "View Now",
     isLogo: false,
@@ -78,10 +77,10 @@ const projects = [
     label: "CineCircle",
     href: "/cinecircle",
     title: <>Expressing Authentic Film Discussions for South Asian Audiences</>,
-    tags: ["Mobile", "Shipped"],
     image: "/images/cinecircle/thumbnail.png",
     inset: { width: 1387, height: 866, size: "w-[85%]", hover: "group-hover/img:scale-105" },
     imageBg: "bg-[#FCEEEB]",
+    dots: true,
     color: "#FCEEEB",
     cursor: "View Now",
     isLogo: false,
@@ -92,7 +91,6 @@ const projects = [
     label: "Perplexity",
     href: "/perplexity",
     title: <>Improving AI Adoption</>,
-    tags: ["UX Research"],
     image: "/images/perplexity-logo.png",
     imageBg: "",
     color: "#f4f4f5",
@@ -260,25 +258,13 @@ export default function Home() {
                       setCursorLabel(null);
                       triggerProjectTransition(e.currentTarget, project.color, project.href);
                     }}
-                    className={`group/img relative overflow-hidden rounded-xl aspect-[16/10] flex items-center justify-center ${project.imageBg}`}
+                    className={`group/img relative isolate overflow-hidden rounded-md aspect-[16/10] flex items-center justify-center ${project.imageBg}`}
                   >
+                    {project.dots && <div aria-hidden className="dot-field -z-10" style={{ ["--dot-fade" as string]: "none", ["--dot-color" as string]: "rgba(255, 255, 255, 0.7)" }} />}
                     {media}
                   </Link>
                   <div>
-                    {/* Name on the left, tags pushed to the far right of the same row */}
-                    <div className="flex items-center justify-between gap-4 mb-2">
-                      <p className="text-sm sm:text-base text-neutral-900">{project.label}</p>
-                      <div className="flex gap-2 shrink-0">
-                        {project.tags.map((tag) => (
-                          <span
-                            key={tag}
-                            className="text-xs font-sans rounded-full bg-[#B2BE9E]/35 px-4 py-2 text-olive"
-                          >
-                            {tag}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
+                    <p className="text-sm sm:text-base text-neutral-900 mb-0.5">{project.label}</p>
                     <h3 className="text-xl sm:text-2xl font-medium leading-snug">{project.title}</h3>
                   </div>
                 </div>

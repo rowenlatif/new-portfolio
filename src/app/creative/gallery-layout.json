@@ -1,10 +1,10 @@
 {
   "order": [
-    "nodi-cafe-1",
     "fashion-archive-0",
+    "nodi-cafe-1",
+    "hand-eye-tracking-0",
     "ktp-graphics-4",
     "type-posters-3",
-    "nodi-cafe-4",
     "chop-chop-0",
     "ktp-graphics-0",
     "marias-posters-1",
@@ -26,7 +26,6 @@
     "brandbooks-4",
     "ar-menu-0",
     "brandbooks-0",
-    "hand-eye-tracking-0",
     "nodi-cafe-3",
     "brandbooks-5",
     "nodi-cafe-2",
@@ -42,6 +41,7 @@
     "chop-chop-1",
     "nodi-cafe-5",
     "nodi-cafe-6",
+    "nodi-cafe-4",
     "pixel-dress-up-2",
     "ktp-merch-2",
     "brandbooks-9"
@@ -64,6 +64,7 @@
     "brandbooks-9",
     "ktp-graphics-1",
     "brandbooks-4",
-    "ktp-merch-2"
+    "ktp-merch-2",
+    "nodi-cafe-4"
   ]
 }

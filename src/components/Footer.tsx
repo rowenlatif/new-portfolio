@@ -11,16 +11,20 @@ const LIGHT_FOOTER_ROUTES = ["/about", "/creative", "/blog"];
 // Big script "Rowen Latif" in the bottom right. Hidden for now; flip to bring it back.
 const SHOW_SCRIPT_NAME = false;
 
-export default function Footer() {
+// The home page renders the footer itself, inside its pinned green block (see app/page.tsx),
+// so the layout's copy steps aside there.
+export default function Footer({ embedded = false }: { embedded?: boolean }) {
   const pathname = usePathname();
   const navClick = useNavClick();
   const isLight = LIGHT_FOOTER_ROUTES.some((r) => pathname === r || pathname.startsWith(`${r}/`));
 
   if (isChromeless(pathname)) return null;
+  if (pathname === "/" && !embedded) return null;
 
   return (
-    <footer className={`relative w-full mt-auto isolate ${isLight ? "bg-white" : "bg-olive"}`}>
-      <div className={isLight ? "pt-28 sm:pt-32" : "pt-10 sm:pt-12"} aria-hidden />
+    <footer className={`relative w-full isolate ${embedded ? "" : "mt-auto"} ${isLight ? "bg-white" : embedded ? "" : "bg-olive"}`}>
+      <div className={isLight ? "pt-28 sm:pt-32" : embedded ? "pt-2" : "pt-10 sm:pt-12"} aria-hidden />
+      {!embedded && (
       <div
         aria-hidden
         className={`dot-field -z-10 ${isLight ? "" : "dot-field-light"}`}
@@ -31,6 +35,7 @@ export default function Footer() {
           } as CSSProperties
         }
       />
+      )}
       <div
         className={[
           "relative w-full px-10 sm:px-12 lg:px-16 pb-12 overflow-hidden",
@@ -87,7 +92,7 @@ export default function Footer() {
           {navLinks.map((link) => (
             <li key={link.href}>
               <Link href={link.href} onClick={navClick(link.href)} scroll={false} aria-label={link.label} className="group inline-block">
-                <HoverLabel text={link.label} scriptClassName={isLight ? "text-olive" : "text-white"} />
+                <HoverLabel text={link.label} hoverClassName={isLight ? "group-hover:text-olive" : "group-hover:text-white/70"} />
               </Link>
             </li>
           ))}
@@ -109,7 +114,7 @@ export default function Footer() {
                   aria-label={link.label}
                   className="group inline-flex items-center"
                 >
-                  <HoverLabel text={link.label.toLowerCase()} scriptClassName={isLight ? "text-olive" : "text-white"} />
+                  <HoverLabel text={link.label.toLowerCase()} hoverClassName={isLight ? "group-hover:text-olive" : "group-hover:text-white/70"} />
                   <span aria-hidden className="ml-1 text-sm opacity-0 group-hover:opacity-100 transition-opacity duration-200">
                     ↗
                   </span>

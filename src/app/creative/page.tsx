@@ -1395,29 +1395,47 @@ function ViewToggle({ view, onChange }: { view: View; onChange: (v: View) => voi
   );
 }
 
+// A black "Filter" button; clicking it slides the tag pills out to its right.
+// While closed it shows the active tag, so a filtered view never looks unfiltered.
 function TagFilter({ active, onChange }: { active: Tag | null; onChange: (t: Tag | null) => void }) {
+  const [open, setOpen] = useState(false);
   const options: (Tag | null)[] = [null, ...TAGS];
   return (
-    <div role="radiogroup" aria-label="Filter by tag" className="flex flex-wrap gap-2">
-      {options.map((tag) => {
-        const selected = active === tag;
-        return (
-          <button
-            key={tag ?? "all"}
-            type="button"
-            role="radio"
-            aria-checked={selected}
-            onClick={() => onChange(tag)}
-            className={`rounded-full border px-3.5 py-1 text-sm transition-colors ${
-              selected
-                ? "border-neutral-900 bg-neutral-900 text-white"
-                : "border-neutral-300 bg-white text-neutral-600 hover:border-neutral-500 hover:text-neutral-900"
-            }`}
-          >
-            {tag ?? "All"}
-          </button>
-        );
-      })}
+    <div className="flex flex-wrap items-center gap-2">
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls="tag-filter-options"
+        onClick={() => setOpen((o) => !o)}
+        className="inline-flex items-center gap-1.5 rounded-full border border-neutral-900 bg-neutral-900 px-3.5 py-1 text-sm text-white transition-colors hover:bg-neutral-700"
+      >
+        Filter
+        {!open && active && <span className="text-white/60">· {active}</span>}
+      </button>
+      {open && (
+        <div id="tag-filter-options" role="radiogroup" aria-label="Filter by tag" className="flex flex-wrap gap-2">
+          {options.map((tag, i) => {
+            const selected = active === tag;
+            return (
+              <button
+                key={tag ?? "all"}
+                type="button"
+                role="radio"
+                aria-checked={selected}
+                onClick={() => onChange(tag)}
+                style={{ animation: `tag-pill-in 0.3s cubic-bezier(0.16, 1, 0.3, 1) ${i * 35}ms backwards` }}
+                className={`rounded-full border px-3.5 py-1 text-sm transition-colors ${
+                  selected
+                    ? "border-neutral-900 bg-white text-neutral-900"
+                    : "border-neutral-300 bg-white text-neutral-600 hover:border-neutral-500 hover:text-neutral-900"
+                }`}
+              >
+                {tag ?? "All"}
+              </button>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }
@@ -1495,15 +1513,11 @@ export default function CreativePage() {
         style={{ ["--dot-fade" as string]: "linear-gradient(to bottom, transparent, black 240px, black calc(100% - 240px), transparent)" }}
       />
 
-      <header className="intro-slide-up text-center max-w-5xl mx-auto mt-6 mb-16 sm:mb-20">
-        <h1 className="leading-[1.1] lg:whitespace-nowrap">
-          <span className="font-serif text-5xl sm:text-7xl">A Look into my</span>{" "}
-          <span className="font-serif text-2xl sm:text-3xl text-neutral-500 mx-2 sm:mx-3">(creative)</span>{" "}
-          <span className="font-serif text-5xl sm:text-7xl">Work</span>
-        </h1>
-        <p className="mt-6 text-base text-neutral-500 max-w-xl mx-auto text-pretty">
-          Everything I make outside of case studies: brands, games, posters and the side projects I can&apos;t stop
-          tinkering with. Filter by what you&apos;re curious about, or click into any piece for the full story.
+      <header className="intro-slide-up mt-6 mb-10">
+        <h1 className="sr-only">Creative work</h1>
+        <p className="text-base text-neutral-500 max-w-md text-pretty">
+          Things I make for fun, for class, and for the orgs I&apos;m part of. Click into any piece for the story behind
+          it, plus the code, playable demo or trailer wherever there is one.
         </p>
       </header>
 

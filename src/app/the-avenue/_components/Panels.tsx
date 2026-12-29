@@ -4,7 +4,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { ZoomTrigger } from "@/components/Lightbox";
-import { isTodo, type Art, type Copy, type Panel, type Project } from "../content";
+import { IbmAgentStage } from "@/components/IbmAgentProcess";
+import { isTodo, type Art, type Copy, type Panel, type Project, type StoryPanel as Story } from "../content";
 
 /* ---------- copy ---------- */
 
@@ -23,7 +24,7 @@ export function CopyBlock({ copy, className }: { copy: Copy; className?: string 
 /* ---------- the opening panel of each project ---------- */
 
 /* Title, then the description, then the facts: one column, read top to bottom. */
-export function IntroPanel({ project }: { project: Project }) {
+export function IntroPanel({ project, inStory = false }: { project: Project; inStory?: boolean }) {
   const facts = [
     { label: "Role", value: project.role },
     { label: "Context", value: project.context },
@@ -31,7 +32,7 @@ export function IntroPanel({ project }: { project: Project }) {
   ];
   if (project.year && !facts.some((f) => f.label === "Timeline")) facts.push({ label: "Year", value: project.year });
   return (
-    <article className="av-panel av-ip" data-panel aria-labelledby={`${project.id}-title`}>
+    <article className="av-panel av-ip" data-panel={inStory ? undefined : true} aria-labelledby={`${project.id}-title`}>
       <h2 id={`${project.id}-title`} className="av-ip-title">
         {project.title}
       </h2>
@@ -168,6 +169,33 @@ function InstagramPost({ url, aspect }: { url: string; aspect: number }) {
   );
 }
 
+/** The IBM process canvas at one step. Its entrance (the bands assembling) replays
+    each time it scrolls into view, rather than once, offscreen, on page load. */
+function LiveStage({ step, label }: { step: number; label: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [run, setRun] = useState(0);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) setRun((r) => r + 1);
+    }, { threshold: 0.35 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  // Steps without an entrance keep their state (e.g. a rearranged moodboard)
+  const key = step === 3 ? run : 0;
+  return (
+    <div ref={ref} className="av-fill" role="img" aria-label={label}>
+      {step !== 3 || run > 0 ? (
+        <IbmAgentStage key={key} step={step} />
+      ) : (
+        <div className="h-full w-full rounded-xl border border-neutral-200 bg-[#f7f8fa]" />
+      )}
+    </div>
+  );
+}
+
 function Placeholder({ art }: { art: Extract<Art, { kind: "placeholder" }> }) {
   return (
     <div className="av-fill av-ph" role="note">
@@ -270,18 +298,143 @@ function ArtPanel({
   );
 }
 
+/* ---------- story: one canvas that holds still while the workspace scrolls ---------- */
+
+const figLabel = (n: number) => `Fig. ${String(n).padStart(2, "0")}`;
+
+/* Desktop: the canvas pins to the left of the workspace and steps through as you
+   scroll past it, one figure per step. Each step leaves an anchor in the track, so
+   the arrows, the side nav's figure links and the figure-in-view tracking treat the
+   steps like any other panel. Small screens get each step as its own figure. */
+function StoryPanel({ panel, firstFig, intro }: { panel: Story; firstFig: number; intro?: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const pin = useRef<HTMLDivElement>(null);
+  const [step, setStep] = useState(0);
+  const [desktop, setDesktop] = useState(true);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 1024px)");
+    const sync = () => setDesktop(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
+
+  useEffect(() => {
+    const el = ref.current;
+    const scroller = el?.closest<HTMLElement>(".av-scroller");
+    if (!desktop || !el || !scroller) return;
+    const anchors = [...el.querySelectorAll<HTMLElement>("[data-step]")];
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const at = pin.current?.getBoundingClientRect().left ?? 0;
+      const spacing = anchors.length > 1 ? anchors[1].getBoundingClientRect().left - anchors[0].getBoundingClientRect().left : 1;
+      // A step takes over once its anchor is within half a step of the pinned group
+      const passed = anchors.filter((a) => a.getBoundingClientRect().left <= at + spacing / 2).length;
+      setStep(Math.max(0, passed - 1));
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    scroller.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      cancelAnimationFrame(frame);
+      scroller.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, [desktop]);
+
+  const itemStyle = { "--ar": 1.25, "--h": "var(--story-h, calc(var(--stage) - var(--cap)))" } as CSSProperties;
+
+  if (!desktop) {
+    return (
+      <>
+        {intro}
+        {panel.steps.map((s, i) => (
+          <figure key={i} className="av-panel av-art" data-panel data-fig={firstFig + i}>
+            <div className="av-items">
+              <div className="av-item" style={itemStyle}>
+                <LiveStage step={i} label={i === 0 ? panel.alt : s.label} />
+              </div>
+            </div>
+            <figcaption className="av-cap">
+              <p className="av-label">
+                <span className="av-fig">{figLabel(firstFig + i)}</span>
+                {s.label}
+              </p>
+              <p>{s.text}</p>
+            </figcaption>
+          </figure>
+        ))}
+      </>
+    );
+  }
+
+  const current = panel.steps[step];
+  return (
+    <div ref={ref} className={`av-story ${intro ? "has-intro" : ""}`} style={{ "--steps": panel.steps.length } as CSSProperties}>
+      {panel.steps.map((_, i) => (
+        <span key={i} aria-hidden className="av-story-anchor" data-panel data-fig={firstFig + i} data-step={i} style={{ "--i": i } as CSSProperties} />
+      ))}
+      {/* The opener and the canvas hold still together; only the canvas changes */}
+      <div ref={pin} className="av-story-pin">
+        {intro}
+        <figure className="av-panel av-art av-story-fig">
+          <div className="av-items">
+            <div className="av-item" style={itemStyle}>
+              <div className="av-fill" role="img" aria-label={panel.alt}>
+                {panel.stage === "ibm-agent" && <IbmAgentStage step={step} />}
+              </div>
+            </div>
+          </div>
+          <figcaption className="av-cap" aria-live="polite">
+            <p className="av-label">
+              <span className="av-fig">{figLabel(firstFig + step)}</span>
+              {current.label}
+            </p>
+            <p key={step} className="av-story-text">
+              {current.text}
+            </p>
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+  );
+}
+
 /* ---------- a project's panels, in order ---------- */
 
+/** How many figures a panel adds to the count: art is one, a story one per step. */
+export const figureCount = (p: Project["panels"][number]) => (p.type === "art" ? 1 : p.type === "story" ? p.steps.length : 0);
+
 export function ProjectPanels({ project, onZoom }: { project: Project; onZoom: (src: string) => void }) {
-  // Figures are numbered through the project, counting art panels only
-  const figs = project.panels.map((_, i) => project.panels.slice(0, i + 1).filter((p) => p.type === "art").length);
+  // Figures are numbered through the project; this is each panel's first figure
+  let n = 0;
+  const firsts = project.panels.map((p) => {
+    const first = n + 1;
+    n += figureCount(p);
+    return first;
+  });
+  // A story that opens the project holds the opener beside it while it steps
+  const storyFirst = project.panels[0]?.type === "story";
   return (
     <>
+      {!storyFirst && <IntroPanel project={project} />}
       {project.panels.map((panel, i) =>
         panel.type === "text" ? (
           <TextPanel key={i} panel={panel} />
+        ) : panel.type === "story" ? (
+          <StoryPanel
+            key={i}
+            panel={panel}
+            firstFig={firsts[i]}
+            intro={i === 0 ? <IntroPanel project={project} inStory /> : undefined}
+          />
         ) : (
-          <ArtPanel key={i} panel={panel} fig={figs[i]} onZoom={onZoom} />
+          <ArtPanel key={i} panel={panel} fig={firsts[i]} onZoom={onZoom} />
         ),
       )}
     </>

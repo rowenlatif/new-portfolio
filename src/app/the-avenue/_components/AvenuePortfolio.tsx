@@ -5,7 +5,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { useLightbox, type LightboxImage } from "@/components/Lightbox";
 import { categories, note, projects, type Project } from "../content";
 import KineticIntro from "./KineticIntro";
-import { IntroPanel, ProjectPanels } from "./Panels";
+import { ProjectPanels } from "./Panels";
 import AvenueNextCard from "./AvenueNextCard";
 
 const DESKTOP = "(min-width: 1024px)";
@@ -15,8 +15,8 @@ const GREEN = "#6a7040";
 /** A project's figures in order, as the side nav lists them. */
 const figuresOf = (project: Project) =>
   project.panels
-    .filter((p) => p.type === "art")
-    .map((p, i) => ({ n: i + 1, label: (p.type === "art" && p.caption?.label) || `Figure ${i + 1}` }));
+    .flatMap((p) => (p.type === "art" ? [p.caption?.label] : p.type === "story" ? p.steps.map((s) => s.label) : []))
+    .map((label, i) => ({ n: i + 1, label: label || `Figure ${i + 1}` }));
 const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /* ---------- chrome ---------- */
@@ -167,8 +167,13 @@ function MobileIndex({ active, onSelect }: { active: Project; onSelect: (id: str
 function panelStarts(el: HTMLElement | null) {
   if (!el) return [];
   const panels = [...el.querySelectorAll<HTMLElement>("[data-panel]")];
-  const origin = panels[0]?.offsetLeft ?? 0;
-  return panels.map((p) => p.offsetLeft - origin);
+  // Measured on screen, not by offsetLeft: a story's step anchors sit inside their panel.
+  // Relative to the track's content edge, so a panel that holds still (a story's
+  // pinned canvas) never shifts the others.
+  const track = el.firstElementChild as HTMLElement | null;
+  if (!track) return [];
+  const origin = track.getBoundingClientRect().left + parseFloat(getComputedStyle(track).paddingLeft);
+  return panels.map((p) => p.getBoundingClientRect().left - origin);
 }
 
 type WorkspaceProps = {
@@ -202,9 +207,15 @@ function Workspace({ project, onSelect, focusKey, onFig }: WorkspaceProps) {
     setProgress(max > 0 ? el.scrollLeft / max : 0);
     // The figure in view: the last one whose left edge has passed a third of the way in
     const edge = el.getBoundingClientRect().left + el.clientWidth / 3;
+    // A story's steps are closer together than panels, so they switch where the
+    // story does: once a step's anchor is within half a step of the pinned group.
+    const pin = el.querySelector<HTMLElement>(".av-story-pin")?.getBoundingClientRect().left;
+    const steps = [...el.querySelectorAll<HTMLElement>("[data-step]")].map((a) => a.getBoundingClientRect().left);
+    const stepLine = pin != null && steps.length > 1 ? pin + (steps[1] - steps[0]) / 2 : edge;
     let current = 0;
     el.querySelectorAll<HTMLElement>("[data-fig]").forEach((f) => {
-      if (f.getBoundingClientRect().left <= edge) current = Number(f.dataset.fig);
+      const line = f.dataset.step != null ? stepLine : edge;
+      if (f.getBoundingClientRect().left <= line) current = Number(f.dataset.fig);
     });
     onFig(current);
   }, [onFig]);
@@ -292,7 +303,6 @@ function Workspace({ project, onSelect, focusKey, onFig }: WorkspaceProps) {
         onScroll={onScroll}
       >
         <div key={project.id} className="av-track">
-          <IntroPanel project={project} />
           <ProjectPanels project={project} onZoom={zoom} />
           <section className="av-panel av-end" data-panel aria-label="Next project">
             {next ? (

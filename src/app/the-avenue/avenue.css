@@ -641,6 +641,67 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* ---------- story: a canvas that holds still while the steps scroll past ---------- */
+
+/* The story is as wide as what holds still (the opener, when the story opens the
+   project, and the canvas) plus one step's scroll per extra step. That group pins
+   where every panel starts, so it stays put while the canvas steps, then the rest
+   of the track scrolls in. The canvas is sized to fit beside the opener. */
+.av-scroller {
+  container-type: inline-size;
+}
+.av-story {
+  --track-gap: clamp(4.5rem, 7vw, 8rem);
+  --pad-l: clamp(2rem, 3vw, 3rem);
+  --ip-w: clamp(22rem, 28vw, 27rem);
+  /* Scroll per step */
+  --d: 35cqw;
+  --lead: 0px;
+  --w: min(calc((var(--stage) - var(--cap)) * 1.25), calc(100cqw - var(--pad-l) * 2 - var(--lead)));
+  --story-h: calc(var(--w) / 1.25);
+  position: relative;
+  flex: none;
+  width: calc(var(--lead) + var(--w) + (var(--steps) - 1) * var(--d));
+}
+.av-story.has-intro {
+  --lead: calc(var(--ip-w) + var(--track-gap));
+}
+.av-story-anchor {
+  position: absolute;
+  top: 0;
+  left: calc(var(--i) * var(--d));
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+.av-story-pin {
+  position: sticky;
+  left: var(--pad-l);
+  display: flex;
+  gap: var(--track-gap);
+  width: max-content;
+}
+.av-story-fig {
+  width: var(--w);
+}
+.av-story-fig .av-items {
+  height: calc(var(--stage) - var(--cap));
+}
+.av-story-text {
+  animation: av-story-text 0.45s var(--ease) both;
+}
+@keyframes av-story-text {
+  from {
+    opacity: 0;
+    transform: translateY(0.25rem);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .av-story-text {
+    animation: none;
+  }
+}
+
 /* ---------- "to add" notes ---------- */
 
 .av-cap .av-todo {

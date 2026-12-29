@@ -36,8 +36,19 @@ export type Panel =
       spread?: boolean;
     };
 
-export type Category = "Brand Identity" | "Typography & Print" | "Fashion & Digital Design";
-export const categories: Category[] = ["Brand Identity", "Typography & Print", "Fashion & Digital Design"];
+/** A live canvas that holds still while the workspace scrolls, stepping through
+    one figure per step. Only the IBM agent process canvas for now. */
+export type StoryPanel = {
+  type: "story";
+  stage: "ibm-agent";
+  /** Read by screen readers in place of the canvas */
+  alt: string;
+  steps: { label: string; text: string }[];
+};
+export type AnyPanel = Panel | StoryPanel;
+
+export type Category = "Print & Editorial" | "Identity & Digital Design";
+export const categories: Category[] = ["Print & Editorial", "Identity & Digital Design"];
 
 export type Project = {
   id: string;
@@ -58,7 +69,7 @@ export type Project = {
   accent: string;
   /** Shown on the previous project's next-project card. */
   cover: { src: string; w: number; h: number; alt: string };
-  panels: Panel[];
+  panels: AnyPanel[];
 };
 
 export const note = {
@@ -103,7 +114,7 @@ export const projects: Project[] = [
     id: "cinecircle",
     number: "01",
     title: "CineCircle",
-    category: "Brand Identity",
+    category: "Print & Editorial",
     year: "Fall 2025",
     context: "Client project at Generate, Northeastern's product development studio",
     summary: [
@@ -242,7 +253,7 @@ export const projects: Project[] = [
     id: "selfserve",
     number: "02",
     title: "SelfServe",
-    category: "Brand Identity",
+    category: "Print & Editorial",
     year: "Spring 2026",
     context: "Client project at Generate, Northeastern's product development studio",
     summary: [
@@ -343,100 +354,10 @@ export const projects: Project[] = [
   },
 
   {
-    id: "nodi",
-    number: "03",
-    title: "Nodi Café",
-    category: "Brand Identity",
-    year: "2026",
-    context: "Personal venture",
-    summary: [
-      "Nodi is a South Asian inspired coffee shop that I'll be opening with my friends in Philly. “Nodi” means river in Bangla.",
-      "The concept really lives in the menu, with drinks like a rose cardamom latte next to pastries like rasmalai tres leches. I wanted the brand to feel warm and hand-made, like a café your friends run instead of a chain.",
-    ],
-    role: "Brand designer",
-    caseStudy: { href: "/creative", label: "See it on my portfolio" },
-    credits: [{ label: "Tools", value: "Figma, Illustrator, InDesign" }],
-    accent: "#3b2416",
-    cover: { src: creative("nodi-poster.png"), w: 4697, h: 6230, alt: "NODI poster" },
-    panels: [
-      {
-        type: "art",
-        items: [{ kind: "image", src: creative("nodi-poster.png"), w: 4697, h: 6230, alt: "NODI poster: coffee and pastries, your usual is waiting" }],
-        caption: { label: "Poster", text: ["Coffee and pastries, 115 Market St.", "“Your usual is waiting.”"] },
-      },
-      {
-        type: "text",
-        kicker: "The name",
-        title: "Nodi, the river",
-        body: [
-          "“Nodi” means river in Bangla, and the river gave the brand its character, a round little fish who pops up all over the brand.",
-          "I drew the wordmark by hand with the same loose line as the fish so the two feel like they belong together. The palette is cream and coffee brown, like a cup of chai.",
-        ],
-      },
-      {
-        type: "art",
-        items: [{ kind: "image", src: "/images/the-avenue/nodi-logo.png", w: 1643, h: 1392, alt: "Nodi logo: the fish character perched on the hand-drawn NODI wordmark" }],
-        caption: {
-          label: "Logo",
-          text: [
-            "The fish sits right on top of the wordmark, perched on the O and peeking over the letters. Every letter leans a little differently, so the logo feels hand-made instead of typeset.",
-          ],
-        },
-      },
-      {
-        type: "art",
-        items: [
-          { kind: "image", src: creative("nodi-tile-5.png"), w: 3555, h: 2032, alt: "NODI wordmark beside the fish character" },
-          { kind: "image", src: creative("nodi-tile-2.png"), w: 3555, h: 2032, alt: "NODI wordmark on brown, your usual is waiting" },
-          { kind: "image", src: creative("nodi-tile-1.png"), w: 3555, h: 2032, alt: "NODI coffee cups and pastries illustration" },
-          { kind: "image", src: creative("nodi-tile-3.png"), w: 3555, h: 2032, alt: "NODI stamp card with the fish character" },
-        ],
-        layout: "grid",
-        caption: {
-          label: "Brand applications",
-          text: ["The wordmark and the fish in a few different layouts, plus a stamp card for regulars."],
-        },
-      },
-      {
-        type: "art",
-        items: [
-          { kind: "image", src: creative("nodi-tile-4.png"), w: 3558, h: 6230, alt: "NODI illustrated poster with the fish character" },
-          { kind: "image", src: creative("nodi-menu.png"), w: 3558, h: 6230, alt: "NODI menu: signature drinks, seasonal drinks and pastries" },
-        ],
-        caption: {
-          label: "Poster & menu",
-          text: [
-            "The menu sticks to one lowercase sans in brown on cream, with the fish swimming quietly in the background.",
-          ],
-        },
-      },
-      {
-        type: "art",
-        items: [
-          {
-            kind: "image",
-            src: "/images/the-avenue/nodi-mock-1.png",
-            w: 1662,
-            h: 946,
-            alt: "Two Nodi takeaway cups in a pulp carrier, one blue with the wordmark and one brown with the fish",
-            frame: true,
-          },
-        ],
-        caption: {
-          label: "To go",
-          text: [
-            "Takeaway cups in a pulp carrier. The blue cup carries the wordmark and the brown one has the fish, with “your usual is waiting” tucked on the side.",
-          ],
-        },
-      },
-    ],
-  },
-
-  {
     id: "ktp-graphic-design",
-    number: "04",
+    number: "03",
     title: "KTP Graphic Design",
-    category: "Typography & Print",
+    category: "Print & Editorial",
     year: "2024 – 2026",
     context: "VP of Design & Marketing, Kappa Theta Pi at Northeastern",
     summary: [
@@ -524,43 +445,10 @@ export const projects: Project[] = [
   },
 
   {
-    id: "ktp-merchandise",
-    number: "05",
-    title: "KTP Merchandise",
-    category: "Typography & Print",
-    year: "2025 – 2026",
-    context: "VP of Design & Marketing, Kappa Theta Pi at Northeastern",
-    summary: [
-      "My favorite part of holding a design leadership position was creating fun, unique merch for the entire org and seeing it come to life!",
-      "Over 60 members wear it, and the line now includes hoodies, sweats, off-the-shoulder tops, tanks, shorts and rush t-shirts.",
-    ],
-    role: "VP of Design & Marketing",
-    caseStudy: { href: "/creative", label: "See it on my portfolio" },
-    credits: [{ label: "Tools", value: "Figma, Illustrator, InDesign" }],
-    accent: "#4f86d6",
-    cover: { src: creative("ktp-tee-trim.png"), w: 1400, h: 1307, alt: "Kappa Theta Pi baby tee" },
-    panels: [
-      {
-        type: "art",
-        items: [
-          { kind: "image", src: creative("ktp-hoodie-trim.png"), w: 340, h: 349, alt: "Kappa Theta Pi hoodie mockup" },
-          { kind: "image", src: creative("ktp-tee-trim.png"), w: 1400, h: 1307, alt: "Kappa Theta Pi baby tee mockup" },
-        ],
-        caption: { label: "Mockups", text: ["A hoodie and a baby tee, each with its own take on the Kappa Theta Pi lettering."] },
-      },
-      {
-        type: "art",
-        items: [{ kind: "image", src: creative("ktp-shirts-photo.png"), w: 1458, h: 1454, alt: "Kappa Theta Pi members wearing the merch" }],
-        caption: { label: "Made real", text: ["Members wearing the finished merch."] },
-      },
-    ],
-  },
-
-  {
     id: "typographic-posters",
-    number: "06",
+    number: "04",
     title: "Typographic Posters",
-    category: "Typography & Print",
+    category: "Print & Editorial",
     context: "ARTG 2250 Typography 1 at Northeastern",
     summary: [
       "One of my favorite classes I've ever taken! Typography 1 (ARTG 2250) at Northeastern was all about letting type carry everything on its own.",
@@ -624,10 +512,133 @@ export const projects: Project[] = [
   },
 
   {
+    id: "ktp-merchandise",
+    number: "05",
+    title: "KTP Merchandise",
+    category: "Print & Editorial",
+    year: "2025 – 2026",
+    context: "VP of Design & Marketing, Kappa Theta Pi at Northeastern",
+    summary: [
+      "My favorite part of holding a design leadership position was creating fun, unique merch for the entire org and seeing it come to life!",
+      "Over 60 members wear it, and the line now includes hoodies, sweats, off-the-shoulder tops, tanks, shorts and rush t-shirts.",
+    ],
+    role: "VP of Design & Marketing",
+    caseStudy: { href: "/creative", label: "See it on my portfolio" },
+    credits: [{ label: "Tools", value: "Figma, Illustrator, InDesign" }],
+    accent: "#4f86d6",
+    cover: { src: creative("ktp-tee-trim.png"), w: 1400, h: 1307, alt: "Kappa Theta Pi baby tee" },
+    panels: [
+      {
+        type: "art",
+        items: [
+          { kind: "image", src: creative("ktp-hoodie-trim.png"), w: 340, h: 349, alt: "Kappa Theta Pi hoodie mockup" },
+          { kind: "image", src: creative("ktp-tee-trim.png"), w: 1400, h: 1307, alt: "Kappa Theta Pi baby tee mockup" },
+        ],
+        caption: { label: "Mockups", text: ["A hoodie and a baby tee, each with its own take on the Kappa Theta Pi lettering."] },
+      },
+      {
+        type: "art",
+        items: [{ kind: "image", src: creative("ktp-shirts-photo.png"), w: 1458, h: 1454, alt: "Kappa Theta Pi members wearing the merch" }],
+        caption: { label: "Made real", text: ["Members wearing the finished merch."] },
+      },
+    ],
+  },
+
+  {
+    id: "nodi",
+    number: "06",
+    title: "Nodi Café",
+    category: "Identity & Digital Design",
+    year: "2026",
+    context: "Personal venture",
+    summary: [
+      "Nodi is a South Asian inspired coffee shop that I'll be opening with my friends in Philly. “Nodi” means river in Bangla.",
+      "The concept really lives in the menu, with drinks like a rose cardamom latte next to pastries like rasmalai tres leches. I wanted the brand to feel warm and hand-made, like a café your friends run instead of a chain.",
+    ],
+    role: "Brand designer",
+    caseStudy: { href: "/creative", label: "See it on my portfolio" },
+    credits: [{ label: "Tools", value: "Figma, Illustrator, InDesign" }],
+    accent: "#3b2416",
+    cover: { src: creative("nodi-poster.png"), w: 4697, h: 6230, alt: "NODI poster" },
+    panels: [
+      {
+        type: "art",
+        items: [{ kind: "image", src: creative("nodi-poster.png"), w: 4697, h: 6230, alt: "NODI poster: coffee and pastries, your usual is waiting" }],
+        caption: { label: "Poster", text: ["Coffee and pastries, 115 Market St.", "“Your usual is waiting.”"] },
+      },
+      {
+        type: "text",
+        kicker: "The name",
+        title: "Nodi, the river",
+        body: [
+          "“Nodi” means river in Bangla, and the river gave the brand its character, a round little fish who pops up all over the brand.",
+          "I drew the wordmark by hand with the same loose line as the fish so the two feel like they belong together. The palette is cream and coffee brown, like a cup of chai.",
+        ],
+      },
+      {
+        type: "art",
+        items: [{ kind: "image", src: "/images/the-avenue/nodi-logo.png", w: 1643, h: 1392, alt: "Nodi logo: the fish character perched on the hand-drawn NODI wordmark" }],
+        caption: {
+          label: "Logo",
+          text: [
+            "The fish sits right on top of the wordmark, perched on the O and peeking over the letters. Every letter leans a little differently, so the logo feels hand-made instead of typeset.",
+          ],
+        },
+      },
+      {
+        type: "art",
+        items: [
+          { kind: "image", src: creative("nodi-tile-5.png"), w: 3555, h: 2032, alt: "NODI wordmark beside the fish character" },
+          { kind: "image", src: creative("nodi-tile-2.png"), w: 3555, h: 2032, alt: "NODI wordmark on brown, your usual is waiting" },
+          { kind: "image", src: creative("nodi-tile-1.png"), w: 3555, h: 2032, alt: "NODI coffee cups and pastries illustration" },
+          { kind: "image", src: creative("nodi-tile-3.png"), w: 3555, h: 2032, alt: "NODI stamp card with the fish character" },
+        ],
+        layout: "grid",
+        caption: {
+          label: "Brand applications",
+          text: ["The wordmark and the fish in a few different layouts, plus a stamp card for regulars."],
+        },
+      },
+      {
+        type: "art",
+        items: [
+          { kind: "image", src: creative("nodi-tile-4.png"), w: 3558, h: 6230, alt: "NODI illustrated poster with the fish character" },
+          { kind: "image", src: creative("nodi-menu.png"), w: 3558, h: 6230, alt: "NODI menu: signature drinks, seasonal drinks and pastries" },
+        ],
+        caption: {
+          label: "Poster & menu",
+          text: [
+            "The menu sticks to one lowercase sans in brown on cream, with the fish swimming quietly in the background.",
+          ],
+        },
+      },
+      {
+        type: "art",
+        items: [
+          {
+            kind: "image",
+            src: "/images/the-avenue/nodi-mock-1.png",
+            w: 1662,
+            h: 946,
+            alt: "Two Nodi takeaway cups in a pulp carrier, one blue with the wordmark and one brown with the fish",
+            frame: true,
+          },
+        ],
+        caption: {
+          label: "To go",
+          text: [
+            "Takeaway cups in a pulp carrier. The blue cup carries the wordmark and the brown one has the fish, with “your usual is waiting” tucked on the side.",
+          ],
+        },
+      },
+    ],
+  },
+
+  {
     id: "fashion-archive",
     number: "07",
     title: "Fashion Archive",
-    category: "Fashion & Digital Design",
+    category: "Identity & Digital Design",
     year: "2026",
     context: "Co-founded passion project",
     summary: [
@@ -671,6 +682,41 @@ export const projects: Project[] = [
           { kind: "image", src: creative("fashion-archive-phone-4.png"), w: 952, h: 1957, alt: "Fashion Archive profile closet screen" },
         ],
         caption: { label: "Screens", text: ["A few key screens, from logging an outfit to browsing your closet."] },
+      },
+    ],
+  },
+
+  {
+    id: "ibm-agentic-identity",
+    number: "08",
+    title: "IBM Agentic Identity",
+    category: "Identity & Digital Design",
+    year: "2026",
+    context: "Product design engineer co-op, IBM Maximo",
+    summary: [
+      "As Maximo Assistant grows into an agentic experience, with specialized agents investigating issues in the background, I explored how to give that intelligence a recognizable presence.",
+      "Drawing on IBM's eight-bar logo and Studio Dumbar's motion work for OpenAI, I built a speculative brand and motion identity from eight independent bands of IBM Blue: an abstract intelligence that comes alive through its movement.",
+    ],
+    role: "Product designer",
+    credits: [
+      { label: "Timeline", value: "Aug 2026 – Dec 2026" },
+      { label: "Tools", value: "Figma, FigmaMake, IBM BOB" },
+    ],
+    caseStudy: { href: "/ibm#agentic-ai", label: "See the case study" },
+    accent: "#0f62fe",
+    cover: { src: "/images/card-ibm.png", w: 795, h: 480, alt: "IBM Maximo operational dashboard with the Assistant panel" },
+    panels: [
+      {
+        type: "story",
+        stage: "ibm-agent",
+        alt: "An animated canvas: a moodboard of AI references sorts onto a scale from anthropomorphic to fluid, eight bands of IBM Blue assemble into a sphere, and the mark settles into the Maximo navigation bar with a tray of agent tasks.",
+        steps: [
+          { label: "Researching how AI shows up", text: "I started by studying how products like Muse and Dots give AI a presence, and collected everything into a moodboard. Try moving the pieces around." },
+          { label: "Finding the scale", text: "Sorting the moodboard, a pattern emerged: every reference sat somewhere on a scale from anthropomorphic to fluid, so I rebuilt the board around it." },
+          { label: "Iterating on both ends", text: "A face is friendly, but it promises more understanding than the AI has, and one character can't show several agents at once. A fluid form can." },
+          { label: "Building blocks of intelligence", text: "Eight bands of IBM Blue, borrowed from the logo's rhythm, that split apart as agents take on work and rejoin when their findings come together." },
+          { label: "Giving the agents a home", text: "The agents' task home lives where the logo sits, so you can glance up to see what they're working on, and open it to follow each one." },
+        ],
       },
     ],
   },

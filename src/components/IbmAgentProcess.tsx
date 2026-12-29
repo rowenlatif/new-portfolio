@@ -330,6 +330,12 @@ function Stage({
   );
 }
 
+/** One step of the process canvas on its own, e.g. as a still figure elsewhere. */
+export function IbmAgentStage({ step }: { step: number }) {
+  const [moved, setMoved] = useState<Record<string, Spot>>({});
+  return <Stage active={step} moved={moved} onMove={(kind, spot) => setMoved((m) => ({ ...m, [kind]: spot }))} />;
+}
+
 export default function IbmAgentProcess() {
   const [moved, setMoved] = useState<Record<string, Spot>>({});
   return (
